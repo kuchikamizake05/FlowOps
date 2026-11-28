@@ -177,3 +177,36 @@ export function wibInputValueToIso(localValue: string): string | undefined {
   if (Number.isNaN(parsed.getTime())) return undefined;
   return normalized;
 }
+
+/** Format timestamp ISO UTC menjadi tanggal dan jam lokal WIB (Asia/Jakarta). */
+export function formatWibDateTime(iso: string | null | undefined): string {
+  if (!iso) return "Tidak tersedia";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const formatted = new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+  return `${formatted} WIB`;
+}
+
+export const actionTypeLabels: Record<string, string> = {
+  claim: "Klaim Exception",
+  assign: "Penugasan Operator",
+  status_change: "Perubahan Status",
+};
+
+export const orderStatusLabels: Record<string, string> = {
+  paid: "Dibayar",
+  processing: "Diproses",
+  ready_to_ship: "Siap Kirim",
+  shipped: "Dikirim",
+  cancel_requested: "Ajukan Batal",
+  cancelled: "Dibatalkan",
+  complaint: "Komplain",
+  returned: "Retur",
+};
