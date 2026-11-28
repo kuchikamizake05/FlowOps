@@ -1,25 +1,66 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
-import UrgentOrders from "@/components/dashboard/urgent-orders";
-import { EmptyState, ErrorState, ForbiddenState, QueueSkeleton } from "@/components/states";
-import { demoSnapshot, urgentOrders } from "@/lib/demo/dashboard";
-import { requireSessionUser } from "@/lib/session";
+import QueueFilters from "@/components/queue/queue-filters";
+import QueueTable from "@/components/queue/queue-table";
+import RetryButton from "@/components/queue/retry-button";
+import { EmptyState, ErrorState, ForbiddenState } from "@/components/states";
+import {
+  buildBackendExceptionsPath,
+  hasActiveQueueFilters,
+  parseQueueSearchParams,
+  type RawSearchParams,
+} from "@/lib/queue";
+import { backendAuthFetch, requireSessionUser } from "@/lib/session";
+import type {
+  ExceptionItem,
+  PaginatedResponse,
+  SessionUser,
+} from "@/lib/types";
 
 export const metadata = { title: "Antrean Exception" };
 
-const previews = [
-  { key: "normal", label: "Normal" },
-  { key: "loading", label: "Memuat" },
-  { key: "empty", label: "Kosong" },
-  { key: "error", label: "Gagal" },
-  { key: "forbidden", label: "Akses ditolak" },
-] as const;
+export default async function QueuePage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  const user = await requireSessionUser();
+  const rawParams = await searchParams;
+  const query = parseQueueSearchParams(rawParams);
 
+  const exceptionsPromise = backendAuthFetch<PaginatedResponse<ExceptionItem>>(
+    buildBackendExceptionsPath(query),
+  );
+  const operatorsPromise =
+    user.role === "owner"
+      ? backendAuthFetch<{ items: SessionUser[] }>("/api/operators")
+      : Promise.resolve(null);
 
-export default async function QueuePage({ searchParams }: { searchParams: Promise<{ state?: string }> }) {
-  await requireSessionUser();
-  const { state } = await searchParams;
-  const active = previews.find((p) => p.key === state)?.key ?? "normal";
+  const [exceptionsRes, operatorsRes] = await Promise.all([
+    exceptionsPromise,
+    operatorsPromise,
+  ]);
+
+  // Jika token ditolak backend (401), hapus cookie sesi melalui route handler lalu kembali ke /login.
+  if (
+    (!exceptionsRes.ok && exceptionsRes.status === 401) ||
+    (operatorsRes && !operatorsRes.ok && operatorsRes.status === 401)
+  ) {
+    redirect("/api/auth/clear");
+  }
+
+  const operators: SessionUser[] =
+    operatorsRes && operatorsRes.ok ? operatorsRes.data.items : [];
+
+  const assigneeNames: Record<string, string> = {
+    [user.id]: user.email,
+  };
+  for (const op of operators) {
+    assigneeNames[op.id] = op.email;
+  }
+
+  const activeFilters = hasActiveQueueFilters(query);
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-space-lg">
@@ -33,34 +74,68 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
           </p>
         </div>
         <span className="inline-flex items-center gap-2 self-start rounded-lg bg-surface-container px-3 py-2 font-label-md text-label-md text-secondary md:self-auto">
-          <span className="size-2 rounded-full bg-primary-container" aria-hidden />
-          {demoSnapshot.badge}
+          <span className="size-2 rounded-full bg-primary" aria-hidden />
+          {user.role === "owner" ? "Semua exception toko" : "Tugas saya & belum ditugaskan"}
         </span>
       </div>
 
-      <nav aria-label="Pratinjau keadaan (demo)" className="flex flex-wrap items-center gap-2">
-        <span className="font-label-md text-label-md text-secondary">Pratinjau keadaan (demo):</span>
-        {previews.map(({ key, label }) => (
-          <Link
-            key={key}
-            href={key === "normal" ? "/antrean" : `/antrean?state=${key}`}
-            aria-current={key === active ? "page" : undefined}
-            className={`rounded-full px-3 py-1 font-label-md text-label-md transition-colors ${
-              key === active
-                ? "bg-primary text-on-primary"
-                : "bg-surface-container text-secondary hover:bg-surface-container-high hover:text-on-surface"
-            }`}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <QueueFilters query={query} user={user} operators={operators} />
 
-      {active === "loading" && <QueueSkeleton />}
-      {active === "empty" && <EmptyState />}
-      {active === "error" && <ErrorState />}
-      {active === "forbidden" && <ForbiddenState />}
-      {active === "normal" && <UrgentOrders orders={urgentOrders} total={urgentOrders.length} variant="queue" />}
+      {!exceptionsRes.ok ? (
+        exceptionsRes.status === 403 ? (
+          <ForbiddenState />
+        ) : (
+          <ErrorState
+            title={
+              exceptionsRes.status === 503
+                ? "Penyimpanan database belum siap"
+                : exceptionsRes.status === 400
+                  ? "Filter pencarian tidak valid"
+                  : "Gagal memuat antrean"
+            }
+            description={exceptionsRes.error}
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <RetryButton />
+                {activeFilters && (
+                  <Link
+                    href="/antrean"
+                    className="inline-flex items-center rounded-lg bg-surface-container px-4 py-2 font-label-lg text-label-lg text-on-surface transition-colors hover:bg-surface-container-high"
+                  >
+                    Reset filter
+                  </Link>
+                )}
+              </div>
+            }
+          />
+        )
+      ) : exceptionsRes.data.items.length === 0 ? (
+        <EmptyState
+          title={activeFilters ? "Tidak ada hasil yang cocok" : "Tidak ada exception"}
+          description={
+            activeFilters
+              ? "Coba ubah atau hapus sebagian filter untuk melihat antrean lainnya."
+              : "Belum ada pesanan yang berkendala. Pesanan baru yang bermasalah akan muncul di sini."
+          }
+          action={
+            activeFilters ? (
+              <Link
+                href="/antrean"
+                className="inline-flex items-center rounded-lg bg-primary px-4 py-2 font-label-lg text-label-lg text-on-primary shadow-sm transition-colors hover:bg-primary-container"
+              >
+                Reset filter
+              </Link>
+            ) : undefined
+          }
+        />
+      ) : (
+        <QueueTable
+          items={exceptionsRes.data.items}
+          total={exceptionsRes.data.total}
+          query={query}
+          assigneeNames={assigneeNames}
+        />
+      )}
     </div>
   );
 }
