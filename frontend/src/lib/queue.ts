@@ -210,3 +210,36 @@ export const orderStatusLabels: Record<string, string> = {
   complaint: "Komplain",
   returned: "Retur",
 };
+
+export const notificationKindLabels: Record<string, string> = {
+  new: "Exception Baru Terdeteksi",
+  escalation: "Prioritas Exception Meningkat",
+  claim: "Exception Diambil (Claim)",
+  assign: "Penugasan Operator Baru",
+  status_change: "Perubahan Status Exception",
+  exception_created: "Exception Baru Terdeteksi",
+  exception_escalated: "Prioritas Exception Meningkat",
+};
+
+export function describeNotification(
+  kind: string,
+  exceptionId: string,
+  priority: ExceptionPriority,
+): string {
+  switch (kind) {
+    case "new":
+    case "exception_created":
+      return `Exception #${exceptionId} (${priorityLabels[priority]}) baru masuk ke antrean dan perlu ditinjau.`;
+    case "escalation":
+    case "exception_escalated":
+      return `Exception #${exceptionId} mengalami kenaikan ke prioritas ${priorityLabels[priority]}.`;
+    case "assign":
+      return `Exception #${exceptionId} ditugaskan untuk segera ditangani.`;
+    case "claim":
+      return `Exception #${exceptionId} telah di-claim dan sedang ditangani.`;
+    case "status_change":
+      return `Status penanganan Exception #${exceptionId} telah diperbarui.`;
+    default:
+      return `Aktivitas baru pada Exception #${exceptionId}.`;
+  }
+}

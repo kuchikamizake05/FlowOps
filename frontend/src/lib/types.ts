@@ -152,3 +152,26 @@ export interface WebhookPersistResponse {
   duplicates: number;
   stale: number;
 }
+
+export interface NotificationItem {
+  id: string;
+  recipientId: string;
+  exceptionId: string;
+  kind: string;
+  priority: ExceptionPriority;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export type DashboardMetricTone = "default" | "critical" | "attention" | "done";
+
+export interface DashboardMetricItem {
+  id: string;
+  label: string;
+  value: number;
+  footer: string;
+  footerAside?: string;
+  tag?: string;
+  tone: DashboardMetricTone;
+  href: string;
+}
