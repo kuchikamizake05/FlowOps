@@ -33,7 +33,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, ready: true },
   { href: "/antrean", label: "Antrean Exception", icon: TriangleAlert, ready: true },
-  { href: "/impor", label: "Impor CSV", icon: FileUp, ready: false, roles: ["owner"] },
+  { href: "/impor", label: "Impor & Webhook", icon: FileUp, ready: true, roles: ["owner"] },
   { href: "/pengaturan", label: "Pengaturan", icon: Settings, ready: false },
 ];
 

@@ -84,3 +84,71 @@ export interface OrderDetailResponse {
   exceptions?: ExceptionItem[];
   actions?: ActionLogItem[];
 }
+
+export type IngestionEventType =
+  | "order_created"
+  | "order_updated"
+  | "complaint_received"
+  | "return_requested";
+
+export type IngestionOrderStatus =
+  | "new"
+  | "processing"
+  | "ready_to_ship"
+  | "shipped"
+  | "completed"
+  | "cancelled"
+  | "cancellation_pending"
+  | "return_pending";
+
+export interface NormalizedIngestionEvent {
+  source: "csv" | "webhook";
+  sourceEventId: string;
+  marketplaceOrderId: string;
+  eventType: IngestionEventType;
+  status: IngestionOrderStatus;
+  occurredAt: string;
+  processingDeadline: string | null;
+  complaintText?: string;
+}
+
+export interface CsvRowError {
+  line: number;
+  fields: ValidationFieldError[];
+}
+
+export interface CsvPreviewResponse {
+  persisted: false;
+  total: number;
+  valid: number;
+  invalid: number;
+  events: NormalizedIngestionEvent[];
+  errors: CsvRowError[];
+}
+
+export interface CsvPersistResponse {
+  persisted: true;
+  total: number;
+  valid: number;
+  invalid: number;
+  errors: CsvRowError[];
+  accepted: number;
+  duplicates: number;
+  stale: number;
+}
+
+export interface WebhookPreviewResponse {
+  persisted: false;
+  event: NormalizedIngestionEvent;
+}
+
+export interface WebhookPersistResponse {
+  persisted: true;
+  total: number;
+  valid: number;
+  invalid: number;
+  errors: CsvRowError[];
+  accepted: number;
+  duplicates: number;
+  stale: number;
+}
