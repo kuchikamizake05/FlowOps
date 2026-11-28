@@ -177,3 +177,69 @@ export function wibInputValueToIso(localValue: string): string | undefined {
   if (Number.isNaN(parsed.getTime())) return undefined;
   return normalized;
 }
+
+/** Format timestamp ISO UTC menjadi tanggal dan jam lokal WIB (Asia/Jakarta). */
+export function formatWibDateTime(iso: string | null | undefined): string {
+  if (!iso) return "Tidak tersedia";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const formatted = new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+  return `${formatted} WIB`;
+}
+
+export const actionTypeLabels: Record<string, string> = {
+  claim: "Klaim Exception",
+  assign: "Penugasan Operator",
+  status_change: "Perubahan Status",
+};
+
+export const orderStatusLabels: Record<string, string> = {
+  paid: "Dibayar",
+  processing: "Diproses",
+  ready_to_ship: "Siap Kirim",
+  shipped: "Dikirim",
+  cancel_requested: "Ajukan Batal",
+  cancelled: "Dibatalkan",
+  complaint: "Komplain",
+  returned: "Retur",
+};
+
+export const notificationKindLabels: Record<string, string> = {
+  new: "Exception Baru Terdeteksi",
+  escalation: "Prioritas Exception Meningkat",
+  claim: "Exception Diambil (Claim)",
+  assign: "Penugasan Operator Baru",
+  status_change: "Perubahan Status Exception",
+  exception_created: "Exception Baru Terdeteksi",
+  exception_escalated: "Prioritas Exception Meningkat",
+};
+
+export function describeNotification(
+  kind: string,
+  exceptionId: string,
+  priority: ExceptionPriority,
+): string {
+  switch (kind) {
+    case "new":
+    case "exception_created":
+      return `Exception #${exceptionId} (${priorityLabels[priority]}) baru masuk ke antrean dan perlu ditinjau.`;
+    case "escalation":
+    case "exception_escalated":
+      return `Exception #${exceptionId} mengalami kenaikan ke prioritas ${priorityLabels[priority]}.`;
+    case "assign":
+      return `Exception #${exceptionId} ditugaskan untuk segera ditangani.`;
+    case "claim":
+      return `Exception #${exceptionId} telah di-claim dan sedang ditangani.`;
+    case "status_change":
+      return `Status penanganan Exception #${exceptionId} telah diperbarui.`;
+    default:
+      return `Aktivitas baru pada Exception #${exceptionId}.`;
+  }
+}

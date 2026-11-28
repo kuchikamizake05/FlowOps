@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { logout } from "@/lib/actions/auth";
+import NotificationBell from "@/components/notifications/notification-bell";
 import type { SessionUser, UserRole } from "@/lib/types";
 
 interface NavItem {
@@ -33,7 +34,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, ready: true },
   { href: "/antrean", label: "Antrean Exception", icon: TriangleAlert, ready: true },
-  { href: "/impor", label: "Impor CSV", icon: FileUp, ready: false, roles: ["owner"] },
+  { href: "/impor", label: "Impor & Webhook", icon: FileUp, ready: true, roles: ["owner"] },
   { href: "/pengaturan", label: "Pengaturan", icon: Settings, ready: false },
 ];
 
@@ -48,11 +49,17 @@ const navItemDisabled = "cursor-not-allowed text-secondary/60";
 
 interface AppShellProps {
   user: SessionUser;
-  demoBadge: string;
+  statusBadge: string;
+  initialUnreadCount: number;
   children: React.ReactNode;
 }
 
-export default function AppShell({ user, demoBadge, children }: AppShellProps) {
+export default function AppShell({
+  user,
+  statusBadge,
+  initialUnreadCount,
+  children,
+}: AppShellProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const visibleItems = navItems.filter((item) => !item.roles || item.roles.includes(user.role));
@@ -180,11 +187,12 @@ export default function AppShell({ user, demoBadge, children }: AppShellProps) {
             </button>
             <span className="hidden items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 font-label-md text-label-md text-secondary md:inline-flex">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-              {demoBadge}
+              {statusBadge}
             </span>
           </div>
 
           <div className="flex items-center gap-space-md">
+            <NotificationBell initialUnreadCount={initialUnreadCount} />
             <div className="flex items-center gap-space-sm">
               <div className="hidden flex-col text-right sm:flex">
                 <span className="max-w-48 truncate font-label-lg text-label-lg leading-tight text-on-surface">
