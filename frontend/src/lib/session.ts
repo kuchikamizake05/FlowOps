@@ -4,7 +4,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { backendFetch } from "./backend";
+import { backendFetch, type BackendFetchOptions, type BackendResult } from "./backend";
 import { sessionCookieName } from "./config";
 import type { SessionUser } from "./types";
 
@@ -12,6 +12,18 @@ import type { SessionUser } from "./types";
 export async function getSessionToken(): Promise<string | null> {
   const store = await cookies();
   return store.get(sessionCookieName)?.value ?? null;
+}
+
+/** Permintaan server-side ke backend memakai token cookie httpOnly (token tidak dikirim ke browser). */
+export async function backendAuthFetch<T>(
+  path: string,
+  options?: Omit<BackendFetchOptions, "token">,
+): Promise<BackendResult<T>> {
+  const token = await getSessionToken();
+  if (!token) {
+    return { ok: false, status: 401, error: "Sesi login tidak ditemukan." };
+  }
+  return backendFetch<T>(path, { ...options, token });
 }
 
 export type SessionState =

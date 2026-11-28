@@ -32,24 +32,38 @@ export function StatePanel({ icon: Icon, title, description, tone = "neutral", r
   );
 }
 
-export function EmptyState() {
+export function EmptyState({
+  title = "Tidak ada exception",
+  description = "Belum ada pesanan yang berkendala. Pesanan baru yang bermasalah akan muncul di sini.",
+  action,
+}: {
+  title?: string;
+  description?: string;
+  action?: React.ReactNode;
+} = {}) {
   return (
-    <StatePanel
-      icon={Inbox}
-      title="Tidak ada exception"
-      description="Belum ada pesanan yang berkendala. Pesanan baru yang bermasalah akan muncul di sini."
-    />
+    <StatePanel icon={Inbox} title={title} description={description}>
+      {action}
+    </StatePanel>
   );
 }
 
-export function ErrorState({ action }: { action?: React.ReactNode }) {
+export function ErrorState({
+  title = "Gagal memuat data",
+  description = "Server FlowOps tidak dapat dihubungi atau membalas dengan kesalahan. Periksa koneksi lalu coba lagi.",
+  action,
+}: {
+  title?: string;
+  description?: string;
+  action?: React.ReactNode;
+} = {}) {
   return (
     <StatePanel
       icon={WifiOff}
       tone="critical"
       role="alert"
-      title="Gagal memuat data"
-      description="Server FlowOps tidak dapat dihubungi atau membalas dengan kesalahan. Periksa koneksi lalu coba lagi."
+      title={title}
+      description={description}
     >
       {action}
     </StatePanel>
