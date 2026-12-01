@@ -14,7 +14,7 @@ export function StatePanel({ icon: Icon, title, description, tone = "neutral", r
   return (
     <div
       role={role}
-      className="flex flex-col items-center gap-space-md rounded-xl bg-surface-container-lowest px-space-lg py-12 text-center shadow-sm"
+      className="flex flex-col items-center gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest px-space-lg py-12 text-center"
     >
       <span
         className={`flex size-14 items-center justify-center rounded-full ${

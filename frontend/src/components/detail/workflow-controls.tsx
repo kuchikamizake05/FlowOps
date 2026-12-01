@@ -189,9 +189,9 @@ export default function WorkflowControls({
   return (
     <section
       aria-label="Panel tindakan workflow"
-      className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+      className="flex flex-col divide-y divide-surface-container rounded-xl border border-outline-variant/45 bg-surface-container-lowest"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 p-space-lg">
         <div className="flex flex-col gap-0.5">
           <h2 className="font-headline-md text-headline-md text-on-surface">
             Tindakan Penanganan
@@ -206,7 +206,7 @@ export default function WorkflowControls({
           onClick={refreshLatestData}
           aria-label="Muat ulang data terbaru"
           title="Muat ulang data terbaru"
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-surface-container px-2.5 py-1.5 font-label-sm text-label-sm text-secondary transition-colors hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-2.5 py-1.5 font-label-sm text-label-sm text-secondary transition-colors duration-150 hover:border-primary/50 hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
         >
           <RefreshCw
             className={`size-3.5 ${isRefreshing ? "motion-safe:animate-spin" : ""}`}
@@ -217,58 +217,62 @@ export default function WorkflowControls({
       </div>
 
       {/* Feedback Banner */}
-      {feedback?.type === "conflict" && (
-        <div
-          role="alert"
-          className="flex flex-col gap-3 rounded-xl border border-error/30 bg-error-container/70 p-3.5 text-on-error-container"
-        >
-          <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-error" aria-hidden />
-            <div className="flex flex-col gap-1">
-              <p className="font-label-lg text-label-lg">
-                Konflik Versi Data (409)
-              </p>
+      {feedback && (
+        <div className="p-space-lg">
+          {feedback.type === "conflict" && (
+            <div
+              role="alert"
+              className="flex flex-col gap-3 rounded-lg border border-error/30 bg-error-container/70 p-3.5 text-on-error-container"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-error" aria-hidden />
+                <div className="flex flex-col gap-1">
+                  <p className="font-label-lg text-label-lg">
+                    Konflik Versi Data (409)
+                  </p>
+                  <p className="font-body-sm text-body-sm">{feedback.message}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isRefreshing}
+                onClick={refreshLatestData}
+                className="inline-flex min-h-9 items-center justify-center gap-1.5 self-start rounded-lg bg-error px-3 py-1.5 font-label-md text-label-md text-on-error transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`size-3.5 ${isRefreshing ? "motion-safe:animate-spin" : ""}`}
+                  aria-hidden
+                />
+                Muat Ulang Data Terbaru
+              </button>
+            </div>
+          )}
+
+          {feedback.type === "error" && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-lg bg-error-container p-3.5 text-on-error-container"
+            >
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-error" aria-hidden />
               <p className="font-body-sm text-body-sm">{feedback.message}</p>
             </div>
-          </div>
-          <button
-            type="button"
-            disabled={isRefreshing}
-            onClick={refreshLatestData}
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 self-start rounded-lg bg-error px-3 py-1.5 font-label-md text-label-md text-on-error shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`size-3.5 ${isRefreshing ? "motion-safe:animate-spin" : ""}`}
-              aria-hidden
-            />
-            Muat Ulang Data Terbaru
-          </button>
-        </div>
-      )}
+          )}
 
-      {feedback?.type === "error" && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl bg-error-container p-3.5 text-on-error-container"
-        >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-error" aria-hidden />
-          <p className="font-body-sm text-body-sm">{feedback.message}</p>
-        </div>
-      )}
-
-      {feedback?.type === "success" && (
-        <div
-          role="status"
-          className="flex items-start gap-2.5 rounded-xl bg-primary-fixed p-3.5 text-on-primary-fixed"
-        >
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-          <p className="font-body-sm text-body-sm">{feedback.message}</p>
+          {feedback.type === "success" && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-lg bg-primary-fixed p-3.5 text-on-primary-fixed"
+            >
+              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <p className="font-body-sm text-body-sm">{feedback.message}</p>
+            </div>
+          )}
         </div>
       )}
 
       {/* 1. Operator Self-Claim */}
       {canClaim && (
-        <div className="flex flex-col gap-3 rounded-xl bg-surface-container-low p-space-md">
+        <div className="flex flex-col gap-3 p-space-lg">
           <div className="flex flex-col gap-1">
             <h3 className="font-label-lg text-label-lg text-on-surface">
               Ambil Tugas Ini
@@ -281,7 +285,7 @@ export default function WorkflowControls({
             type="button"
             disabled={busy}
             onClick={handleClaim}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-label-lg text-label-lg text-on-primary shadow-sm transition-colors hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-label-lg text-label-lg text-on-primary transition-colors duration-150 hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
           >
             {submitting ? (
               <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
@@ -297,7 +301,7 @@ export default function WorkflowControls({
       {canAssign && (
         <form
           onSubmit={handleAssign}
-          className="flex flex-col gap-3 rounded-xl bg-surface-container-low p-space-md"
+          className="flex flex-col gap-3 p-space-lg"
         >
           <div className="flex flex-col gap-1">
             <label
@@ -361,7 +365,7 @@ export default function WorkflowControls({
       )}
 
       {/* 3. Status Transition */}
-      <div className="flex flex-col gap-3 rounded-xl bg-surface-container-low p-space-md">
+      <div className="flex flex-col gap-3 p-space-lg">
         <h3 className="font-label-lg text-label-lg text-on-surface">
           Status Penanganan
         </h3>

@@ -192,7 +192,7 @@ export default function CsvImportPanel() {
       {/* Input & Upload Area */}
       <section
         aria-label="Unggah atau tempel data CSV"
-        className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+        className="flex flex-col gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
       >
         <div className="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center">
           <div className="flex flex-col gap-0.5">
@@ -200,7 +200,7 @@ export default function CsvImportPanel() {
               Impor CSV Pesanan
             </h2>
             <p className="font-body-sm text-body-sm text-secondary">
-              Unggah file CSV atau tempel langsung teks CSV (maksimal 256 KiB dan 1000 baris). Validasi preview wajib dijalankan sebelum menyimpan.
+              Maksimal 256 KiB dan 1000 baris. Validasi preview sebelum simpan.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -430,12 +430,12 @@ export default function CsvImportPanel() {
       {previewIsFresh && (
         <section
           aria-label="Hasil validasi preview CSV"
-          className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+          className="flex flex-col gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-col gap-0.5">
               <h3 className="font-headline-md text-headline-md text-on-surface">
-                Hasil Preview Validasi (Belum Disimpan)
+                Hasil Preview Validasi
               </h3>
               <p className="font-body-sm text-body-sm text-secondary">
                 Database belum berubah. Periksa ringkasan baris valid dan error di bawah sebelum konfirmasi simpan.
@@ -497,7 +497,7 @@ export default function CsvImportPanel() {
           {previewState.result.events.length > 0 && (
             <div className="flex flex-col gap-2">
               <h4 className="font-label-lg text-label-lg text-on-surface">
-                Pratinjau Baris Valid ({previewState.result.events.length} event siap disimpan)
+                Pratinjau Baris Valid
               </h4>
               <div className="overflow-x-auto rounded-lg border border-surface-container">
                 <table className="w-full border-collapse text-left font-body-sm text-body-sm">

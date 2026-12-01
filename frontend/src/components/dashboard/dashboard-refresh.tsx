@@ -57,9 +57,9 @@ export default function DashboardRefresh({
   }, [router]);
 
   return (
-    <div className="flex flex-wrap items-center gap-space-sm self-start md:self-auto">
-      <span className="inline-flex items-center gap-2 rounded-lg bg-surface-container-low px-3 py-2 font-label-md text-label-md text-on-surface shadow-2xs">
-        <CalendarDays className="size-4 text-secondary" aria-hidden />
+    <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+      <span className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant/45 bg-surface-container-lowest px-3 py-1.5 font-label-md text-label-md text-secondary">
+        <CalendarDays className="size-4 shrink-0 text-secondary" aria-hidden />
         <span className="font-numeric-table">Diperbarui {refreshedAtLabel}</span>
       </span>
 
@@ -67,7 +67,7 @@ export default function DashboardRefresh({
         type="button"
         disabled={isPending}
         onClick={() => triggerRefresh(true)}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-surface-container px-3 py-2 font-label-md text-label-md text-on-surface transition-colors hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-outline-variant/45 bg-surface-container-lowest px-3 py-1.5 font-label-md text-label-md text-on-surface transition-colors duration-150 hover:border-primary/50 hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
       >
         <RefreshCw
           className={`size-4 ${isPending ? "motion-safe:animate-spin" : ""}`}

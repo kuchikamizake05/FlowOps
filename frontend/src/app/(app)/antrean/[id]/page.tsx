@@ -36,31 +36,31 @@ import type {
 export const metadata = { title: "Detail Exception" };
 
 const priorityBadgeStyles: Record<ExceptionPriority, string> = {
-  critical: "bg-error-container text-on-error-container font-semibold",
-  high: "bg-error-container/60 text-error font-semibold",
-  medium: "bg-secondary-container text-on-secondary-container font-medium",
-  low: "bg-surface-container text-secondary font-medium",
+  critical: "bg-error-container/70 text-error font-semibold",
+  high: "bg-surface-container text-on-surface-variant font-medium",
+  medium: "bg-surface-container-low text-secondary font-medium",
+  low: "bg-surface-container-low text-secondary font-medium",
 };
 
 const statusStyles: Record<WorkflowStatus, { pill: string; dot: string }> = {
   open: {
-    pill: "bg-surface-container-high text-on-surface-variant",
+    pill: "bg-surface-container-low text-on-surface-variant",
     dot: "bg-outline",
   },
   in_progress: {
-    pill: "bg-secondary-container text-on-surface",
+    pill: "bg-primary-fixed/50 text-on-primary-fixed",
     dot: "bg-primary",
   },
   resolved: {
-    pill: "bg-primary-fixed text-on-primary-fixed",
-    dot: "bg-primary",
+    pill: "bg-success-container text-on-success-container",
+    dot: "bg-success",
   },
 };
 
 const deadlineToneStyles = {
-  critical: "bg-error-container text-on-error-container font-semibold",
-  warning: "bg-error-container/60 text-error font-semibold",
-  neutral: "bg-surface-container text-secondary",
+  critical: "bg-surface-container-low text-error font-semibold",
+  warning: "bg-surface-container-low text-amber-700 font-medium",
+  neutral: "bg-surface-container-low text-secondary",
 };
 
 function BackToQueueLink() {
@@ -201,7 +201,7 @@ export default async function ExceptionDetailPage({
       </div>
 
       {/* Header Ringkasan Exception */}
-      <header className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm">
+      <header className="flex flex-col gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg">
         <div className="flex flex-col justify-between gap-space-md lg:flex-row lg:items-start">
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -325,7 +325,7 @@ export default async function ExceptionDetailPage({
           {relatedExceptions.length > 0 && (
             <section
               aria-label="Exception lain pada pesanan ini"
-              className="flex flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+              className="flex flex-col gap-space-sm rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
             >
               <div className="flex items-center gap-2">
                 <Package className="size-4 text-primary" aria-hidden />

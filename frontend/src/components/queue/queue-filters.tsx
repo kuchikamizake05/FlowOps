@@ -31,7 +31,7 @@ interface QueueFiltersProps {
 }
 
 const selectClasses =
-  "w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface shadow-2xs transition-colors hover:border-outline focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary";
+  "min-h-10 w-full rounded-lg border border-outline-variant/70 bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface transition-colors duration-150 hover:border-outline focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary";
 
 export default function QueueFilters({ query, user, operators }: QueueFiltersProps) {
   const router = useRouter();
@@ -60,7 +60,7 @@ export default function QueueFilters({ query, user, operators }: QueueFiltersPro
   return (
     <section
       aria-label="Filter antrean exception"
-      className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+      className="flex flex-col gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">

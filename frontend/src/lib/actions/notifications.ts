@@ -129,6 +129,7 @@ export async function markNotificationReadAction(
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/notifikasi");
   return { ok: true, data: res.data.notification };
 }
 
@@ -156,5 +157,6 @@ export async function markAllNotificationsReadAction(
 
   const updated = results.filter((r) => r.ok).length;
   revalidatePath("/dashboard");
+  revalidatePath("/notifikasi");
   return { ok: true, data: { updated } };
 }

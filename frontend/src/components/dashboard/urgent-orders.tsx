@@ -19,30 +19,30 @@ import type {
 } from "@/lib/types";
 
 const deadlineStyles = {
-  critical: "bg-error-container text-on-error-container font-semibold",
-  warning: "bg-error-container/60 text-error font-semibold",
-  neutral: "bg-surface-container text-secondary",
+  critical: "text-error font-semibold",
+  warning: "text-amber-700 font-medium",
+  neutral: "text-secondary",
 };
 
-const priorityBar: Record<ExceptionPriority, string> = {
-  critical: "bg-error",
-  high: "bg-error/70",
-  medium: "bg-primary",
-  low: "bg-outline-variant",
+const priorityIndicator: Record<ExceptionPriority, { dot: string; text: string }> = {
+  critical: { dot: "bg-error", text: "text-error font-semibold" },
+  high: { dot: "bg-amber-600", text: "text-on-surface-variant font-medium" },
+  medium: { dot: "bg-primary", text: "text-secondary" },
+  low: { dot: "bg-outline", text: "text-secondary" },
 };
 
 const statusPill: Record<WorkflowStatus, { pill: string; dot: string }> = {
   open: {
-    pill: "bg-surface-container-high text-on-surface-variant",
+    pill: "bg-surface-container-low text-on-surface-variant",
     dot: "bg-outline",
   },
   in_progress: {
-    pill: "bg-secondary-container text-on-surface",
+    pill: "bg-primary-fixed/50 text-on-primary-fixed",
     dot: "bg-primary",
   },
   resolved: {
-    pill: "bg-primary-fixed text-on-primary-fixed",
-    dot: "bg-primary",
+    pill: "bg-success-container text-on-success-container",
+    dot: "bg-success",
   },
 };
 
@@ -67,26 +67,26 @@ export default function UrgentOrders({
   return (
     <section
       aria-label="Pesanan butuh tindakan segera"
-      className="flex flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm"
+      className="flex flex-col overflow-hidden rounded-xl border border-outline-variant/45 bg-surface-container-lowest"
     >
-      <div className="flex flex-col justify-between gap-space-sm p-space-lg sm:flex-row sm:items-center">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
+      <div className="flex flex-col justify-between gap-space-sm border-b border-surface-container px-space-lg py-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-headline-md text-headline-md text-on-surface">
               Butuh Tindakan Segera
             </h2>
-            <span className="rounded-full bg-error-container px-2.5 py-0.5 font-label-sm text-label-sm text-on-error-container">
+            <span className="rounded-md bg-surface-container px-2 py-0.5 font-numeric-table text-label-sm text-secondary">
               {items.length} teratas
             </span>
           </div>
           <p className="font-body-sm text-body-sm text-secondary">
-            Exception aktif dengan prioritas tertinggi dan tenggat SLA terdekat.
+            Prioritas tertinggi dan tenggat terdekat.
           </p>
         </div>
 
         <Link
           href="/antrean"
-          className="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary hover:underline"
+          className="inline-flex min-h-10 items-center gap-1 self-start rounded-lg px-2.5 py-1.5 font-label-lg text-label-lg text-primary transition-colors duration-150 hover:bg-primary-fixed/40 sm:self-auto"
         >
           Buka Antrean Lengkap
           <ChevronRight className="size-4" aria-hidden />
@@ -94,30 +94,30 @@ export default function UrgentOrders({
       </div>
 
       {items.length === 0 ? (
-        <div className="border-t border-surface-container p-8 text-center font-body-md text-body-md text-secondary">
+        <div className="p-10 text-center font-body-md text-body-md text-secondary">
           Tidak ada exception aktif saat ini. Semua pesanan dalam kondisi aman.
         </div>
       ) : (
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-220 border-collapse text-left font-body-md text-body-md">
-            <thead className="bg-surface-container-low font-label-md text-label-md tracking-wider text-secondary uppercase">
+            <thead className="border-b border-surface-container bg-surface-container-low/80 font-label-md text-label-md text-secondary">
               <tr>
-                <th scope="col" className="px-space-lg py-3.5 font-semibold">
+                <th scope="col" className="px-space-lg py-3 font-semibold">
                   ID Pesanan
                 </th>
-                <th scope="col" className="px-space-md py-3.5 font-semibold">
+                <th scope="col" className="px-space-md py-3 font-semibold">
                   Aturan &amp; Masalah
                 </th>
-                <th scope="col" className="px-space-md py-3.5 font-semibold">
+                <th scope="col" className="px-space-md py-3 font-semibold">
                   Sisa Waktu / Tenggat
                 </th>
-                <th scope="col" className="px-space-md py-3.5 font-semibold">
+                <th scope="col" className="px-space-md py-3 font-semibold">
                   Penanggung Jawab
                 </th>
-                <th scope="col" className="px-space-md py-3.5 font-semibold">
+                <th scope="col" className="px-space-md py-3 font-semibold">
                   Status
                 </th>
-                <th scope="col" className="px-space-lg py-3.5 text-right font-semibold">
+                <th scope="col" className="px-space-lg py-3 text-right font-semibold">
                   Aksi
                 </th>
               </tr>
@@ -133,55 +133,53 @@ export default function UrgentOrders({
                 return (
                   <tr
                     key={item.id}
-                    className={`transition-colors hover:bg-surface-container-low/70 ${
-                      item.priority === "critical" ? "bg-error-container/10" : ""
-                    }`}
+                    className="transition-colors duration-150 hover:bg-surface-container-low/70"
                   >
-                    <td className="px-space-lg py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
+                    <td className="px-space-lg py-3.5 whitespace-nowrap">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-numeric-table font-semibold text-on-surface">
+                          {item.marketplaceOrderId}
+                        </span>
                         <span
-                          className={`h-6 w-1.5 rounded-full ${priorityBar[item.priority]}`}
-                          aria-hidden
-                        />
-                        <div className="flex flex-col">
-                          <span className="font-numeric-table font-semibold">
-                            {item.marketplaceOrderId}
-                          </span>
-                          <span className="font-label-sm text-label-sm text-secondary">
-                            {priorityLabels[item.priority]}
-                          </span>
-                        </div>
+                          className={`inline-flex items-center gap-1.5 font-label-sm text-label-sm ${priorityIndicator[item.priority].text}`}
+                        >
+                          <span
+                            className={`size-1.5 rounded-full ${priorityIndicator[item.priority].dot}`}
+                            aria-hidden
+                          />
+                          {priorityLabels[item.priority]}
+                        </span>
                       </div>
                     </td>
 
-                    <td className="max-w-md px-space-md py-4">
+                    <td className="max-w-md px-space-md py-3.5">
                       <div className="flex flex-col gap-0.5">
                         <span className="font-label-lg text-label-lg text-primary">
                           {item.ruleCode}
                         </span>
-                        <span className="line-clamp-2 font-body-sm text-body-sm text-on-surface">
+                        <span className="line-clamp-2 font-body-sm text-body-sm text-on-surface-variant">
                           {item.reason}
                         </span>
                       </div>
                     </td>
 
-                    <td className="px-space-md py-4 whitespace-nowrap">
+                    <td className="px-space-md py-3.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-numeric-table text-label-md ${deadlineStyles[deadline.tone]}`}
+                        className={`inline-flex items-center gap-1.5 font-numeric-table text-label-md ${deadlineStyles[deadline.tone]}`}
                       >
                         {deadline.tone === "critical" ? (
-                          <AlarmClock className="size-3.5" aria-hidden />
+                          <AlarmClock className="size-3.5 shrink-0" aria-hidden />
                         ) : (
-                          <Clock className="size-3.5" aria-hidden />
+                          <Clock className="size-3.5 shrink-0" aria-hidden />
                         )}
                         {deadline.label}
                       </span>
                     </td>
 
-                    <td className="px-space-md py-4 whitespace-nowrap">
+                    <td className="px-space-md py-3.5 whitespace-nowrap">
                       {assigneeLabel ? (
                         <div className="flex items-center gap-2">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-container-high font-label-sm text-label-sm">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-container-high font-label-sm text-label-sm text-on-surface">
                             {initialsFromLabel(assigneeLabel)}
                           </span>
                           <span className="max-w-44 truncate font-label-md text-label-md">
@@ -189,32 +187,32 @@ export default function UrgentOrders({
                           </span>
                         </div>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-2.5 py-1 font-label-sm text-label-sm text-on-tertiary-fixed">
-                          <UserPlus className="size-3.5" aria-hidden />
+                        <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-container-low px-2 py-0.5 font-label-sm text-label-sm text-secondary">
+                          <UserPlus className="size-3.5 shrink-0" aria-hidden />
                           Belum ditugaskan
                         </span>
                       )}
                     </td>
 
-                    <td className="px-space-md py-4 whitespace-nowrap">
+                    <td className="px-space-md py-3.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label-md text-label-md ${st.pill}`}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-label-md text-label-md ${st.pill}`}
                       >
                         <span
-                          className={`size-1.5 rounded-full ${st.dot}`}
+                          className={`size-1.5 shrink-0 rounded-full ${st.dot}`}
                           aria-hidden
                         />
                         {statusLabels[item.status]}
                       </span>
                     </td>
 
-                    <td className="px-space-lg py-4 text-right whitespace-nowrap">
+                    <td className="px-space-lg py-3.5 text-right whitespace-nowrap">
                       <Link
                         href={`/antrean/${item.id}`}
-                        className="inline-flex items-center gap-1 rounded-lg bg-surface-container-lowest px-3 py-1.5 font-label-md text-label-md text-primary shadow-sm transition-colors hover:bg-surface-container"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 py-1.5 font-label-md text-label-md text-primary transition-colors duration-150 hover:border-primary/50 hover:bg-primary-fixed/30"
                       >
                         Lihat Detail
-                        <ArrowRight className="size-4" aria-hidden />
+                        <ArrowRight className="size-3.5" aria-hidden />
                       </Link>
                     </td>
                   </tr>
@@ -225,13 +223,16 @@ export default function UrgentOrders({
         </div>
       )}
 
-      <div className="flex items-center justify-center border-t border-surface-container bg-surface-container-low/60 p-space-md">
+      <div className="flex items-center justify-between border-t border-surface-container bg-surface-container-low/50 px-space-lg py-3">
+        <span className="font-body-sm text-body-sm text-secondary">
+          Menampilkan {items.length} dari {totalActive} exception aktif
+        </span>
         <Link
           href="/antrean"
-          className="inline-flex items-center gap-2 rounded-lg bg-primary-container px-5 py-2 font-label-lg text-label-lg text-on-primary shadow-sm transition-opacity hover:opacity-95"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 font-label-md text-label-md text-on-primary transition-colors duration-150 hover:bg-primary-container"
         >
-          Lihat Semua Exception Aktif ({totalActive})
-          <ArrowRight className="size-4.5" aria-hidden />
+          Lihat Semua ({totalActive})
+          <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
     </section>

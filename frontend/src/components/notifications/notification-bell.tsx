@@ -336,11 +336,11 @@ export default function NotificationBell({
               Diperbarui berkala (tanpa push)
             </span>
             <Link
-              href="/dashboard#inbox-notifikasi"
+              href="/notifikasi"
               onClick={() => setOpen(false)}
               className="font-label-sm text-label-sm text-primary hover:underline"
             >
-              Lihat Inbox
+              Lihat Semua
             </Link>
           </div>
         </div>

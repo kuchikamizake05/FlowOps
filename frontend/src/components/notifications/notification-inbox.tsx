@@ -9,6 +9,7 @@ import {
   Bell,
   Check,
   CheckCheck,
+  ChevronRight,
   RefreshCw,
 } from "lucide-react";
 
@@ -30,13 +31,15 @@ interface NotificationInboxProps {
   initialTotal: number;
   initialUnreadTotal: number;
   initialError?: string | null;
+  /** "unread-only" dipakai di Dashboard agar hanya menampilkan notif belum dibaca. */
+  mode?: "full" | "unread-only";
 }
 
 const priorityBadge: Record<ExceptionPriority, string> = {
-  critical: "bg-error-container text-on-error-container font-semibold",
-  high: "bg-error-container/60 text-error font-semibold",
-  medium: "bg-secondary-container text-on-secondary-container font-medium",
-  low: "bg-surface-container text-secondary font-medium",
+  critical: "bg-error-container text-error font-semibold",
+  high: "bg-error-container/80 text-on-error-container font-medium",
+  medium: "bg-surface-container-low text-secondary font-medium",
+  low: "bg-surface-container-low text-secondary",
 };
 
 export default function NotificationInbox({
@@ -44,22 +47,29 @@ export default function NotificationInbox({
   initialTotal,
   initialUnreadTotal,
   initialError = null,
+  mode = "full",
 }: NotificationInboxProps) {
   const router = useRouter();
+  const isUnreadOnlyMode = mode === "unread-only";
+
   const [items, setItems] = useState<NotificationItem[]>(initialItems);
   const [total, setTotal] = useState(initialTotal);
   const [unreadTotal, setUnreadTotal] = useState(initialUnreadTotal);
-  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(isUnreadOnlyMode);
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
 
   async function reload(nextUnreadOnly: boolean) {
+    const effectiveUnread = isUnreadOnlyMode ? true : nextUnreadOnly;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchNotificationsAction(nextUnreadOnly, 15);
+      const res = await fetchNotificationsAction(
+        effectiveUnread,
+        isUnreadOnlyMode ? 5 : 30,
+      );
       if (!res.ok) {
         if (res.code === "unauthorized") {
           router.replace("/api/auth/clear");
@@ -71,7 +81,7 @@ export default function NotificationInbox({
       setItems(res.data.items);
       setTotal(res.data.total);
       setUnreadTotal(res.data.unreadTotal);
-      setUnreadOnly(nextUnreadOnly);
+      setUnreadOnly(effectiveUnread);
     } catch {
       setError("Gagal memuat inbox notifikasi.");
     } finally {
@@ -136,61 +146,67 @@ export default function NotificationInbox({
   return (
     <section
       id="inbox-notifikasi"
-      aria-label="Inbox notifikasi pengguna"
-      className="flex flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm"
+      aria-label={isUnreadOnlyMode ? "Notifikasi belum dibaca" : "Inbox notifikasi pengguna"}
+      className="flex flex-col overflow-hidden rounded-xl border border-outline-variant/45 bg-surface-container-lowest"
     >
-      <div className="flex flex-col justify-between gap-space-sm border-b border-surface-container p-space-lg sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-space-sm border-b border-surface-container px-space-lg py-4 sm:flex-row sm:items-center">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2">
-            <Bell className="size-5 text-primary" aria-hidden />
+            <Bell className="size-4.5 text-primary" aria-hidden />
             <h2 className="font-headline-md text-headline-md text-on-surface">
-              Inbox Notifikasi
+              {isUnreadOnlyMode ? "Notifikasi Belum Dibaca" : "Inbox Notifikasi"}
             </h2>
             {unreadTotal > 0 && (
-              <span className="rounded-full bg-error-container px-2.5 py-0.5 font-numeric-table text-label-sm text-on-error-container">
-                {unreadTotal} belum dibaca
+              <span className="rounded-md bg-error-container px-2 py-0.5 font-numeric-table text-label-sm text-on-error-container">
+                {unreadTotal} baru
               </span>
             )}
           </div>
           <p className="font-body-sm text-body-sm text-secondary">
-            Pemberitahuan khusus untuk akun Anda ({total} total). Diperbarui saat halaman dimuat atau disegarkan.
+            {isUnreadOnlyMode
+              ? unreadTotal > 0
+                ? `${unreadTotal} notifikasi belum dibaca.`
+                : "Semua notifikasi sudah dibaca."
+              : `${total} notifikasi untuk akun Anda.`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg bg-surface-container p-0.5">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void reload(false)}
-              className={`cursor-pointer rounded-md px-3 py-1 font-label-sm text-label-sm transition-colors ${
-                !unreadOnly
-                  ? "bg-surface-container-lowest text-primary shadow-2xs"
-                  : "text-secondary hover:text-on-surface"
-              }`}
-            >
-              Semua
-            </button>
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void reload(true)}
-              className={`cursor-pointer rounded-md px-3 py-1 font-label-sm text-label-sm transition-colors ${
-                unreadOnly
-                  ? "bg-surface-container-lowest text-primary shadow-2xs"
-                  : "text-secondary hover:text-on-surface"
-              }`}
-            >
-              Belum Dibaca
-            </button>
-          </div>
+          {!isUnreadOnlyMode && (
+            <div className="inline-flex rounded-lg bg-surface-container p-0.5">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void reload(false)}
+                className={`rounded-md px-3 py-1 font-label-sm text-label-sm transition-colors ${
+                  !unreadOnly
+                    ? "bg-surface-container-lowest text-primary shadow-2xs"
+                    : "text-secondary hover:text-on-surface"
+                }`}
+              >
+                Semua
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void reload(true)}
+                className={`rounded-md px-3 py-1 font-label-sm text-label-sm transition-colors ${
+                  unreadOnly
+                    ? "bg-surface-container-lowest text-primary shadow-2xs"
+                    : "text-secondary hover:text-on-surface"
+                }`}
+              >
+                Belum Dibaca
+              </button>
+            </div>
+          )}
 
           {hasUnreadInList && (
             <button
               type="button"
               disabled={markingAll || loading}
               onClick={handleMarkAllRead}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-secondary-container px-3 py-1.5 font-label-sm text-label-sm text-on-secondary-container transition-colors hover:bg-surface-container-high disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-secondary-container px-3 py-1.5 font-label-sm text-label-sm text-on-secondary-container transition-colors hover:bg-surface-container-high disabled:opacity-50"
             >
               <CheckCheck className="size-3.5" aria-hidden />
               Tandai semua dibaca
@@ -201,8 +217,8 @@ export default function NotificationInbox({
             type="button"
             disabled={loading}
             onClick={() => void reload(unreadOnly)}
-            aria-label="Segarkan inbox notifikasi"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container px-2.5 py-1.5 font-label-sm text-label-sm text-secondary transition-colors hover:bg-surface-container-high hover:text-on-surface disabled:opacity-50"
+            aria-label="Segarkan notifikasi"
+            className="inline-flex items-center gap-1 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-2.5 py-1.5 font-label-sm text-label-sm text-secondary transition-colors hover:border-primary/50 hover:text-on-surface disabled:opacity-50"
           >
             <RefreshCw
               className={`size-3.5 ${loading ? "motion-safe:animate-spin" : ""}`}
@@ -210,6 +226,16 @@ export default function NotificationInbox({
             />
             Segarkan
           </button>
+
+          {isUnreadOnlyMode && (
+            <Link
+              href="/notifikasi"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-label-md text-label-md text-primary transition-colors hover:bg-primary-fixed/40"
+            >
+              Lihat Semua
+              <ChevronRight className="size-4" aria-hidden />
+            </Link>
+          )}
         </div>
       </div>
 
@@ -224,10 +250,21 @@ export default function NotificationInbox({
       )}
 
       {items.length === 0 ? (
-        <div className="p-8 text-center font-body-md text-body-md text-secondary">
-          {unreadOnly
-            ? "Semua notifikasi sudah dibaca."
-            : "Belum ada notifikasi yang masuk untuk akun Anda."}
+        <div className="flex flex-col items-center gap-2 p-8 text-center">
+          <p className="font-body-md text-body-md text-secondary">
+            {isUnreadOnlyMode || unreadOnly
+              ? "Tidak ada notifikasi baru."
+              : "Belum ada notifikasi untuk akun Anda."}
+          </p>
+          {isUnreadOnlyMode && (
+            <Link
+              href="/notifikasi"
+              className="inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline"
+            >
+              Lihat riwayat notifikasi
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          )}
         </div>
       ) : (
         <ul className="divide-y divide-surface-container">
@@ -253,7 +290,7 @@ export default function NotificationInbox({
                         {notificationKindLabels[item.kind] ?? item.kind}
                       </span>
                       <span
-                        className={`rounded-full px-2 py-0.5 font-label-sm text-label-sm ${priorityBadge[item.priority]}`}
+                        className={`rounded-md px-2 py-0.5 font-label-sm text-label-sm ${priorityBadge[item.priority]}`}
                       >
                         {priorityLabels[item.priority]}
                       </span>
@@ -280,7 +317,7 @@ export default function NotificationInbox({
                       type="button"
                       disabled={busyId === item.id}
                       onClick={() => void handleMarkRead(item.id)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container px-2.5 py-1.5 font-label-sm text-label-sm text-on-surface transition-colors hover:bg-surface-container-high disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg bg-surface-container px-2.5 py-1.5 font-label-sm text-label-sm text-on-surface transition-colors hover:bg-surface-container-high disabled:opacity-50"
                     >
                       <Check className="size-3.5" aria-hidden />
                       Tandai dibaca
@@ -288,7 +325,7 @@ export default function NotificationInbox({
                   )}
                   <Link
                     href={`/antrean/${item.exceptionId}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-surface-container-lowest px-3 py-1.5 font-label-sm text-label-sm text-primary shadow-2xs transition-colors hover:bg-surface-container"
+                    className="inline-flex items-center gap-1 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 py-1.5 font-label-sm text-label-sm text-primary transition-colors hover:border-primary/50 hover:bg-primary-fixed/30"
                   >
                     Lihat Detail
                     <ArrowRight className="size-3.5" aria-hidden />

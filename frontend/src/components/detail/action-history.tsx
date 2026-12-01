@@ -36,7 +36,7 @@ export default function ActionHistory({
   return (
     <section
       aria-label="Riwayat tindakan exception"
-      className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+      className="flex flex-col gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
@@ -44,7 +44,7 @@ export default function ActionHistory({
             Riwayat Tindakan
           </h2>
           <p className="font-body-sm text-body-sm text-secondary">
-            Catatan audit klaim, penugasan, perubahan status, dan catatan resolusi.
+            Log klaim, penugasan, dan perubahan status.
           </p>
         </div>
         <span className="rounded-full bg-secondary-container px-2.5 py-0.5 font-label-sm text-label-sm text-on-secondary-container">
@@ -126,7 +126,7 @@ export default function ActionHistory({
                 )}
 
                 {item.note && (
-                  <blockquote className="ml-9 rounded-lg border-l-2 border-primary bg-surface-container-low px-3 py-2 font-body-sm text-body-sm text-on-surface">
+                  <blockquote className="ml-9 rounded-lg border border-outline-variant/45 bg-surface-container-low px-3.5 py-2.5 font-body-sm text-body-sm text-on-surface">
                     {item.note}
                   </blockquote>
                 )}
