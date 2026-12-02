@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { Info } from "lucide-react";
 
 import DashboardRefresh from "@/components/dashboard/dashboard-refresh";
 import MetricCard from "@/components/dashboard/metric-card";
@@ -54,7 +53,6 @@ export default async function DashboardPage() {
     unassignedOpenRes,
     unassignedInProgressRes,
     operatorsRes,
-    notifListRes,
     notifUnreadRes,
   ] = await Promise.all([
     backendAuthFetch<PaginatedResponse<ExceptionItem>>(
@@ -82,10 +80,7 @@ export default async function DashboardPage() {
       ? backendAuthFetch<{ items: SessionUser[] }>("/api/operators")
       : Promise.resolve(null),
     backendAuthFetch<PaginatedResponse<NotificationItem>>(
-      "/api/notifications?page=1&pageSize=15",
-    ),
-    backendAuthFetch<PaginatedResponse<NotificationItem>>(
-      "/api/notifications?unreadOnly=true&page=1&pageSize=1",
+      "/api/notifications?unreadOnly=true&page=1&pageSize=5",
     ),
   ]);
 
@@ -98,7 +93,6 @@ export default async function DashboardPage() {
     unassignedOpenRes,
     unassignedInProgressRes,
     operatorsRes,
-    notifListRes,
     notifUnreadRes,
   ].some((res) => res !== null && !res.ok && res.status === 401);
 
@@ -182,7 +176,7 @@ export default async function DashboardPage() {
       id: "critical",
       label: "Prioritas Kritis",
       value: criticalActiveTotal,
-      footer: "Exception aktif berprioritas kritis",
+      footer: "Aktif prioritas kritis",
       tag: criticalActiveTotal > 0 ? "Urgent" : undefined,
       tone: "critical",
       href: "/antrean?priority=critical",
@@ -191,8 +185,7 @@ export default async function DashboardPage() {
       id: "unassigned",
       label: "Belum Ditugaskan",
       value: unassignedActiveTotal,
-      footer: "Menunggu claim atau penugasan",
-      tag: unassignedActiveTotal > 0 ? "Perlu Aksi" : undefined,
+      footer: "Belum ada operator",
       tone: "attention",
       href: "/antrean?assigneeId=unassigned",
     },
@@ -200,55 +193,31 @@ export default async function DashboardPage() {
       id: "resolved",
       label: "Selesai Ditangani",
       value: resolvedTotal,
-      footer: "Total exception berstatus selesai",
-      tag: "Final",
+      footer: "Sudah selesai",
       tone: "done",
       href: "/antrean?status=resolved",
     },
   ];
 
-  const initialNotifications = notifListRes.ok ? notifListRes.data.items : [];
-  const initialNotifTotal = notifListRes.ok ? notifListRes.data.total : 0;
-  const initialUnreadTotal = notifUnreadRes.ok
-    ? notifUnreadRes.data.total
-    : initialNotifications.filter((n) => !n.readAt).length;
-  const initialNotifError = !notifListRes.ok ? notifListRes.error : null;
+  const initialNotifications = notifUnreadRes.ok ? notifUnreadRes.data.items : [];
+  const initialUnreadTotal = notifUnreadRes.ok ? notifUnreadRes.data.total : 0;
+  const initialNotifError = !notifUnreadRes.ok ? notifUnreadRes.error : null;
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-space-lg">
-      <div className="flex flex-col justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-space-md md:flex-row md:items-end">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <span
-              className="size-2.5 rounded-full bg-primary"
-              aria-hidden
-            />
-            <h1 className="font-headline-xl-mobile text-headline-xl-mobile text-on-surface sm:font-headline-xl sm:text-headline-xl">
-              Dashboard
-            </h1>
-          </div>
+          <h1 className="font-headline-xl-mobile text-headline-xl-mobile text-on-surface sm:font-headline-xl sm:text-headline-xl">
+            Dashboard
+          </h1>
           <p className="font-body-md text-body-md text-secondary">
             {user.role === "owner"
-              ? "Ringkasan seluruh exception toko dan progres penanganan tim secara langsung dari database."
-              : "Ringkasan exception yang ditugaskan kepada Anda dan yang belum diambil."}
+              ? "Ringkasan exception toko."
+              : "Ringkasan tugas Anda dan antrean terbuka."}
           </p>
         </div>
 
         <DashboardRefresh refreshedAtLabel={refreshedAtLabel} />
-      </div>
-
-      <div className="flex flex-col justify-between gap-1 rounded-lg bg-secondary-container/40 px-space-md py-2.5 text-on-secondary-container sm:flex-row sm:items-center">
-        <p className="flex items-center gap-2 font-label-md text-label-md">
-          <Info className="size-4.5 shrink-0 text-primary" aria-hidden />
-          <span>
-            Hierarki Metrik: <strong>Prioritas Kritis</strong> dan{" "}
-            <strong>Belum Ditugaskan</strong> dihitung dari exception aktif
-            (status Baru dan Ditangani) sesuai cakupan peran Anda.
-          </span>
-        </p>
-        <span className="font-label-sm text-label-sm text-secondary">
-          Pembaruan berkala (tanpa push)
-        </span>
       </div>
 
       <div className="grid grid-cols-1 gap-space-md sm:grid-cols-2 xl:grid-cols-4">
@@ -264,8 +233,9 @@ export default async function DashboardPage() {
       />
 
       <NotificationInbox
+        mode="unread-only"
         initialItems={initialNotifications}
-        initialTotal={initialNotifTotal}
+        initialTotal={initialUnreadTotal}
         initialUnreadTotal={initialUnreadTotal}
         initialError={initialNotifError}
       />

@@ -25,7 +25,7 @@ export default function OrderTimeline({
   return (
     <section
       aria-label="Timeline event pesanan"
-      className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+      className="flex flex-col gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col gap-0.5">
@@ -33,7 +33,7 @@ export default function OrderTimeline({
             Timeline Event Pesanan
           </h2>
           <p className="font-body-sm text-body-sm text-secondary">
-            Riwayat event pesanan yang diterima dari impor CSV atau webhook (waktu lokal WIB).
+            Urutan event pesanan (WIB).
           </p>
         </div>
         {!lockedForOperator && !errorMessage && (

@@ -5,14 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
   FileUp,
-  Headset,
   LayoutDashboard,
   LogOut,
   Menu,
-  Settings,
+  Store,
   TriangleAlert,
   User,
+  UserCheck,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -25,38 +26,31 @@ interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** false = halamannya belum dibangun, jadi tidak dapat diklik. */
-  ready: boolean;
-  /** Kosong = semua peran. Menu tidak ditampilkan bagi peran lain; backend tetap menegakkan akses. */
   roles?: UserRole[];
 }
 
 const navItems: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, ready: true },
-  { href: "/antrean", label: "Antrean Exception", icon: TriangleAlert, ready: true },
-  { href: "/impor", label: "Impor & Webhook", icon: FileUp, ready: true, roles: ["owner"] },
-  { href: "/pengaturan", label: "Pengaturan", icon: Settings, ready: false },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/antrean", label: "Antrean Exception", icon: TriangleAlert },
+  { href: "/notifikasi", label: "Notifikasi", icon: Bell },
+  { href: "/impor", label: "Impor & Webhook", icon: FileUp, roles: ["owner"] },
 ];
 
 const roleLabels: Record<UserRole, string> = { owner: "Owner", operator: "Operator" };
 
 const navItemBase =
-  "relative flex items-center justify-between rounded-lg px-space-sm py-2 font-label-lg text-label-lg transition-colors";
-const navItemActive =
-  "bg-secondary-container font-semibold text-on-surface before:absolute before:top-2 before:bottom-2 before:left-0 before:w-[3px] before:rounded-r before:bg-primary-container before:content-['']";
+  "flex min-h-11 items-center gap-space-sm rounded-lg px-3 py-2 font-label-lg text-label-lg transition-colors duration-150 lg:min-h-10";
+const navItemActive = "bg-primary-fixed/70 font-semibold text-primary";
 const navItemIdle = "text-secondary hover:bg-surface-container-low hover:text-on-surface";
-const navItemDisabled = "cursor-not-allowed text-secondary/60";
 
 interface AppShellProps {
   user: SessionUser;
-  statusBadge: string;
   initialUnreadCount: number;
   children: React.ReactNode;
 }
 
 export default function AppShell({
   user,
-  statusBadge,
   initialUnreadCount,
   children,
 }: AppShellProps) {
@@ -91,13 +85,13 @@ export default function AppShell({
 
       <aside
         aria-label="Menu utama"
-        className={`fixed top-0 left-0 z-50 flex h-full w-56 flex-col justify-between bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-transform lg:translate-x-0 ${
-          drawerOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed top-0 left-0 z-50 flex h-full w-60 flex-col justify-between border-r border-outline-variant/45 bg-surface-container-lowest transition-transform duration-200 lg:translate-x-0 ${
+          drawerOpen ? "translate-x-0 shadow-xl lg:shadow-none" : "-translate-x-full"
         }`}
       >
         <div className="flex flex-col">
-          <div className="flex h-16 items-center justify-between px-space-md">
-            <div className="flex items-center gap-space-sm">
+          <div className="flex h-16 items-center justify-between border-b border-surface-container px-space-md">
+            <Link href="/dashboard" className="flex items-center gap-space-sm">
               <Image src="/images/logo-mark.svg" alt="" width={32} height={32} />
               <div className="flex flex-col">
                 <span className="font-headline-sm text-headline-sm leading-tight text-on-surface">
@@ -107,45 +101,19 @@ export default function AppShell({
                   Operasional Seller
                 </span>
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Tutup menu"
-              className="rounded p-1 text-secondary hover:text-on-surface lg:hidden"
+              className="flex size-10 items-center justify-center rounded-lg text-secondary hover:bg-surface-container-low hover:text-on-surface lg:hidden"
             >
               <X className="size-5" aria-hidden />
             </button>
           </div>
 
-          <p className="px-space-md py-space-sm font-label-sm text-label-sm tracking-wider text-secondary uppercase">
-            <span className="px-2">Menu Utama</span>
-          </p>
-
-          <nav className="flex flex-col gap-1 px-2">
-            {visibleItems.map(({ href, label, icon: Icon, ready }) => {
-              const content = (
-                <>
-                  <span className="flex items-center gap-space-sm">
-                    <Icon className="size-5" aria-hidden />
-                    {label}
-                  </span>
-                  {!ready && (
-                    <span className="rounded bg-surface-container px-1.5 py-0.5 font-label-sm text-label-sm text-on-surface-variant">
-                      Segera
-                    </span>
-                  )}
-                </>
-              );
-
-              if (!ready) {
-                return (
-                  <span key={href} aria-disabled="true" className={`${navItemBase} ${navItemDisabled}`}>
-                    {content}
-                  </span>
-                );
-              }
-
+          <nav aria-label="Navigasi utama" className="flex flex-col gap-1 p-3">
+            {visibleItems.map(({ href, label, icon: Icon }) => {
               const active = pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <Link
@@ -155,45 +123,53 @@ export default function AppShell({
                   onClick={() => setDrawerOpen(false)}
                   className={`${navItemBase} ${active ? navItemActive : navItemIdle}`}
                 >
-                  {content}
+                  <Icon className="size-4.5 shrink-0" aria-hidden />
+                  <span>{label}</span>
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="p-space-sm">
-          <div className="flex items-center gap-space-sm rounded-lg bg-surface-container-low p-space-sm">
-            <Headset className="size-5 shrink-0 text-primary" aria-hidden />
-            <div className="flex flex-col">
-              <span className="font-label-md text-label-md text-on-surface">Pusat Bantuan</span>
-              <span className="font-label-sm text-label-sm text-secondary">SLA Respon &lt; 15 mnt</span>
+        <div className="border-t border-surface-container p-3 pb-14 lg:pb-14">
+          <div className="flex items-center gap-2.5 rounded-lg border border-outline-variant/45 bg-surface-container-low px-3 py-2.5">
+            <UserCheck className="size-4 shrink-0 text-secondary" aria-hidden />
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate font-label-md text-label-md text-on-surface">
+                {roleLabels[user.role]}
+              </span>
+              <span className="truncate font-label-sm text-label-sm text-secondary">
+                {user.role === "owner" ? "Kelola seluruh toko" : "Kelola tugas Anda"}
+              </span>
             </div>
           </div>
         </div>
       </aside>
 
-      <div className="lg:pl-56">
-        <header className="fixed top-0 right-0 left-0 z-30 flex h-16 items-center justify-between bg-surface-container-lowest/95 px-space-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-md lg:left-56 lg:px-space-xl">
-          <div className="flex items-center gap-space-md">
+      <div className="lg:pl-60">
+        <header className="fixed top-0 right-0 left-0 z-30 flex h-16 items-center justify-between border-b border-outline-variant/45 bg-surface-container-lowest/95 px-space-md backdrop-blur-sm lg:left-60 lg:px-space-xl">
+          <div className="flex items-center gap-space-sm">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Buka menu"
               aria-expanded={drawerOpen}
-              className="rounded p-1 text-secondary hover:text-on-surface lg:hidden"
+              className="flex size-10 items-center justify-center rounded-lg text-secondary hover:bg-surface-container-low hover:text-on-surface lg:hidden"
             >
-              <Menu className="size-6" aria-hidden />
+              <Menu className="size-5" aria-hidden />
             </button>
-            <span className="hidden items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 font-label-md text-label-md text-secondary md:inline-flex">
-              <span className="size-1.5 rounded-full bg-primary" aria-hidden />
-              {statusBadge}
+            <span className="hidden items-center gap-1.5 rounded-lg border border-outline-variant/45 bg-surface-container-low px-2.5 py-1 font-label-md text-label-md text-secondary md:inline-flex">
+              <Store className="size-3.5 text-secondary" aria-hidden />
+              Toko Utama
             </span>
           </div>
 
-          <div className="flex items-center gap-space-md">
+          <div className="flex items-center gap-3">
             <NotificationBell initialUnreadCount={initialUnreadCount} />
-            <div className="flex items-center gap-space-sm">
+
+            <div className="hidden h-6 w-px bg-surface-container-high sm:block" aria-hidden />
+
+            <div className="flex items-center gap-2.5">
               <div className="hidden flex-col text-right sm:flex">
                 <span className="max-w-48 truncate font-label-lg text-label-lg leading-tight text-on-surface">
                   {user.email}
@@ -203,25 +179,30 @@ export default function AppShell({
                 </span>
               </div>
               <div
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary"
                 title={user.email}
               >
-                <User className="size-4.5 text-on-primary" aria-hidden />
+                <User className="size-4" aria-hidden />
               </div>
             </div>
+
             <form action={logout}>
               <button
                 type="submit"
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 font-label-md text-label-md text-error transition-colors hover:bg-error-container hover:text-on-error-container"
+                className="flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-label-md text-label-md text-error transition-colors duration-150 hover:bg-error-container hover:text-on-error-container"
               >
                 <LogOut className="size-4" aria-hidden />
-                Keluar
+                <span className="hidden sm:inline">Keluar</span>
               </button>
             </form>
           </div>
         </header>
 
-        <main id="konten" tabIndex={-1} className="px-margin-mobile pt-24 pb-space-xl focus:outline-none sm:px-margin">
+        <main
+          id="konten"
+          tabIndex={-1}
+          className="px-margin-mobile pt-22 pb-space-xl focus:outline-none sm:px-margin"
+        >
           {children}
         </main>
       </div>

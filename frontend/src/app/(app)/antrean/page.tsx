@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Layers } from "lucide-react";
 
 import QueueFilters from "@/components/queue/queue-filters";
 import QueueTable from "@/components/queue/queue-table";
@@ -64,19 +65,29 @@ export default async function QueuePage({
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-space-lg">
-      <div className="flex flex-col justify-between gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-col justify-between gap-space-md md:flex-row md:items-end">
         <div className="flex flex-col gap-1">
           <h1 className="font-headline-xl-mobile text-headline-xl-mobile text-on-surface sm:font-headline-xl sm:text-headline-xl">
             Antrean Exception
           </h1>
           <p className="font-body-md text-body-md text-secondary">
-            Daftar pesanan berkendala beserta prioritas, tenggat, dan penanggung jawabnya.
+            Daftar pesanan bermasalah berdasarkan prioritas dan tenggat.
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 self-start rounded-lg bg-surface-container px-3 py-2 font-label-md text-label-md text-secondary md:self-auto">
-          <span className="size-2 rounded-full bg-primary" aria-hidden />
-          {user.role === "owner" ? "Semua exception toko" : "Tugas saya & belum ditugaskan"}
-        </span>
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <span className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-outline-variant/45 bg-surface-container-lowest px-3 py-1.5 font-label-md text-label-md text-secondary">
+            <Layers className="size-4 text-secondary" aria-hidden />
+            {user.role === "owner" ? "Seluruh antrean toko" : "Tugas Anda dan antrean terbuka"}
+          </span>
+          {user.role === "owner" && (
+            <Link
+              href="/impor"
+              className="inline-flex min-h-10 items-center rounded-lg bg-primary px-3.5 py-1.5 font-label-md text-label-md text-on-primary transition-colors duration-150 hover:bg-primary-container"
+            >
+              Impor Data
+            </Link>
+          )}
+        </div>
       </div>
 
       <QueueFilters query={query} user={user} operators={operators} />

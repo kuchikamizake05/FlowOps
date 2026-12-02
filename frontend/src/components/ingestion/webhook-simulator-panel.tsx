@@ -202,15 +202,15 @@ export default function WebhookSimulatorPanel() {
     <div className="flex flex-col gap-space-lg">
       <form
         onSubmit={handlePersist}
-        className="flex flex-col gap-space-md rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+        className="flex flex-col gap-space-md rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
       >
         <div className="flex flex-col justify-between gap-space-sm sm:flex-row sm:items-center">
           <div className="flex flex-col gap-0.5">
             <h2 className="font-headline-md text-headline-md text-on-surface">
-              Webhook Simulator (Data Sintetis)
+              Webhook Simulator
             </h2>
             <p className="font-body-sm text-body-sm text-secondary">
-              Simulasikan kiriman event pesanan marketplace untuk menguji aturan deteksi dan deduplikasi tanpa API eksternal.
+              Kirim event pesanan untuk uji aturan dan duplikasi.
             </p>
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function WebhookSimulatorPanel() {
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-container-low p-3">
           <span className="inline-flex items-center gap-1 font-label-sm text-label-sm text-secondary">
             <Sparkles className="size-3.5 text-primary" aria-hidden />
-            Isi skenario sintetis:
+            Isi contoh skenario:
           </span>
           <button
             type="button"
@@ -506,10 +506,10 @@ export default function WebhookSimulatorPanel() {
       {previewResult && (
         <section
           aria-label="Preview normalisasi webhook"
-          className="flex flex-col gap-2 rounded-xl bg-surface-container-lowest p-space-lg shadow-sm"
+          className="flex flex-col gap-2 rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-space-lg"
         >
           <h3 className="font-headline-md text-headline-md text-on-surface">
-            Preview Event Ternormalisasi (Belum Disimpan)
+            Preview Event Ternormalisasi
           </h3>
           <pre className="overflow-x-auto rounded-lg bg-surface-container-low p-3 font-mono text-xs text-on-surface">
             {JSON.stringify(previewResult.event, null, 2)}

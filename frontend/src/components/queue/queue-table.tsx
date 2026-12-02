@@ -33,39 +33,32 @@ interface QueueTableProps {
   assigneeNames: Record<string, string>;
 }
 
-const priorityBadgeStyles: Record<ExceptionPriority, string> = {
-  critical: "bg-error-container text-on-error-container font-semibold",
-  high: "bg-error-container/60 text-error font-semibold",
-  medium: "bg-secondary-container text-on-secondary-container font-medium",
-  low: "bg-surface-container text-secondary font-medium",
-};
-
-const priorityBarStyles: Record<ExceptionPriority, string> = {
-  critical: "bg-error",
-  high: "bg-error/70",
-  medium: "bg-primary",
-  low: "bg-outline-variant",
+const priorityIndicator: Record<ExceptionPriority, { dot: string; text: string }> = {
+  critical: { dot: "bg-error", text: "text-error font-semibold" },
+  high: { dot: "bg-amber-600", text: "text-on-surface-variant font-medium" },
+  medium: { dot: "bg-primary", text: "text-secondary" },
+  low: { dot: "bg-outline", text: "text-secondary" },
 };
 
 const statusStyles: Record<WorkflowStatus, { pill: string; dot: string }> = {
   open: {
-    pill: "bg-surface-container-high text-on-surface-variant",
+    pill: "bg-surface-container-low text-on-surface-variant",
     dot: "bg-outline",
   },
   in_progress: {
-    pill: "bg-secondary-container text-on-surface",
+    pill: "bg-primary-fixed/50 text-on-primary-fixed",
     dot: "bg-primary",
   },
   resolved: {
-    pill: "bg-primary-fixed text-on-primary-fixed",
-    dot: "bg-primary",
+    pill: "bg-success-container text-on-success-container",
+    dot: "bg-success",
   },
 };
 
 const deadlineToneStyles = {
-  critical: "bg-error-container text-on-error-container font-semibold",
-  warning: "bg-error-container/60 text-error font-semibold",
-  neutral: "bg-surface-container text-secondary",
+  critical: "text-error font-semibold",
+  warning: "text-amber-700 font-medium",
+  neutral: "text-secondary",
 };
 
 function initialsFromEmail(label: string): string {
@@ -101,21 +94,16 @@ export default function QueueTable({
   return (
     <section
       aria-label="Daftar antrean exception"
-      className="flex flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm"
+      className="flex flex-col overflow-hidden rounded-xl border border-outline-variant/45 bg-surface-container-lowest"
     >
-      <div className="flex flex-col justify-between gap-space-sm p-space-lg sm:flex-row sm:items-center">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <h2 className="font-headline-md text-headline-md text-on-surface">
-              Daftar Exception
-            </h2>
-            <span className="rounded-full bg-secondary-container px-2.5 py-0.5 font-label-sm text-label-sm text-on-secondary-container">
-              {total} total
-            </span>
-          </div>
-          <p className="font-body-sm text-body-sm text-secondary">
-            Diurutkan langsung oleh server berdasarkan prioritas tertinggi dan tenggat terdekat.
-          </p>
+      <div className="flex flex-col justify-between gap-space-sm border-b border-surface-container px-space-lg py-4 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2">
+          <h2 className="font-headline-md text-headline-md text-on-surface">
+            Daftar Exception
+          </h2>
+          <span className="rounded-md bg-surface-container px-2 py-0.5 font-numeric-table text-label-sm text-secondary">
+            {total} total
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -155,23 +143,24 @@ export default function QueueTable({
           return (
             <article
               key={item.id}
-              className={`flex flex-col gap-3 p-space-md ${
-                item.priority === "critical" ? "bg-error-container/10" : ""
-              }`}
+              className="flex flex-col gap-3 p-space-md"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`h-5 w-1.5 rounded-full ${priorityBarStyles[item.priority]}`}
-                    aria-hidden
-                  />
                   <span className="font-numeric-table font-semibold text-on-surface">
                     {item.marketplaceOrderId}
                   </span>
+                  <span className="font-numeric-table text-label-sm text-secondary">
+                    #{item.id}
+                  </span>
                 </div>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 font-label-sm text-label-sm ${priorityBadgeStyles[item.priority]}`}
+                  className={`inline-flex items-center gap-1.5 font-label-sm text-label-sm ${priorityIndicator[item.priority].text}`}
                 >
+                  <span
+                    className={`size-1.5 rounded-full ${priorityIndicator[item.priority].dot}`}
+                    aria-hidden
+                  />
                   {priorityLabels[item.priority]}
                 </span>
               </div>
@@ -180,14 +169,14 @@ export default function QueueTable({
                 <span className="font-label-md text-label-md text-primary">
                   {item.ruleCode}
                 </span>
-                <p className="font-body-md text-body-md text-on-surface">
+                <p className="font-body-md text-body-md text-on-surface-variant">
                   {item.reason}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-numeric-table text-label-sm ${deadlineToneStyles[deadline.tone]}`}
+                  className={`inline-flex items-center gap-1 font-numeric-table text-label-sm ${deadlineToneStyles[deadline.tone]}`}
                 >
                   {deadline.tone === "critical" ? (
                     <AlarmClock className="size-3.5" aria-hidden />
@@ -197,7 +186,7 @@ export default function QueueTable({
                   {deadline.label}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label-sm text-label-sm ${stStyle.pill}`}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-label-sm text-label-sm ${stStyle.pill}`}
                 >
                   <span className={`size-1.5 rounded-full ${stStyle.dot}`} aria-hidden />
                   {statusLabels[item.status]}
@@ -210,7 +199,7 @@ export default function QueueTable({
                     {assigneeLabel}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-tertiary-fixed px-2.5 py-0.5 font-label-sm text-label-sm text-on-tertiary-fixed">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-surface-container-low px-2 py-0.5 font-label-sm text-label-sm text-secondary">
                     <UserPlus className="size-3.5" aria-hidden />
                     Belum ditugaskan
                   </span>
@@ -267,24 +256,16 @@ export default function QueueTable({
               return (
                 <tr
                   key={item.id}
-                  className={`transition-colors hover:bg-surface-container-low/70 ${
-                    item.priority === "critical" ? "bg-error-container/10" : ""
-                  }`}
+                  className="transition-colors duration-150 hover:bg-surface-container-low/70"
                 >
                   <td className="px-space-lg py-4 whitespace-nowrap">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`h-6 w-1.5 rounded-full ${priorityBarStyles[item.priority]}`}
-                        aria-hidden
-                      />
-                      <div className="flex flex-col">
-                        <span className="font-numeric-table font-semibold">
-                          {item.marketplaceOrderId}
-                        </span>
-                        <span className="font-label-sm text-label-sm text-secondary">
-                          #{item.id}
-                        </span>
-                      </div>
+                    <div className="flex flex-col">
+                      <span className="font-numeric-table font-semibold text-on-surface">
+                        {item.marketplaceOrderId}
+                      </span>
+                      <span className="font-numeric-table text-label-sm text-secondary">
+                        #{item.id}
+                      </span>
                     </div>
                   </td>
 
@@ -293,7 +274,7 @@ export default function QueueTable({
                       <span className="font-label-lg text-label-lg text-primary">
                         {item.ruleCode}
                       </span>
-                      <span className="font-body-sm text-body-sm text-on-surface">
+                      <span className="font-body-sm text-body-sm text-on-surface-variant">
                         {item.reason}
                       </span>
                     </div>
@@ -301,15 +282,19 @@ export default function QueueTable({
 
                   <td className="px-space-md py-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex rounded-full px-2.5 py-1 font-label-md text-label-md ${priorityBadgeStyles[item.priority]}`}
+                      className={`inline-flex items-center gap-1.5 font-label-md text-label-md ${priorityIndicator[item.priority].text}`}
                     >
+                      <span
+                        className={`size-1.5 rounded-full ${priorityIndicator[item.priority].dot}`}
+                        aria-hidden
+                      />
                       {priorityLabels[item.priority]}
                     </span>
                   </td>
 
                   <td className="px-space-md py-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-numeric-table text-label-md ${deadlineToneStyles[deadline.tone]}`}
+                      className={`inline-flex items-center gap-1.5 font-numeric-table text-label-md ${deadlineToneStyles[deadline.tone]}`}
                     >
                       {deadline.tone === "critical" ? (
                         <AlarmClock className="size-3.5" aria-hidden />
@@ -331,7 +316,7 @@ export default function QueueTable({
                         </span>
                       </div>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed px-2.5 py-1 font-label-sm text-label-sm text-on-tertiary-fixed">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-container-low px-2 py-0.5 font-label-sm text-label-sm text-secondary">
                         <UserPlus className="size-3.5" aria-hidden />
                         Belum ditugaskan
                       </span>
@@ -340,7 +325,7 @@ export default function QueueTable({
 
                   <td className="px-space-md py-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label-md text-label-md ${stStyle.pill}`}
+                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-label-md text-label-md ${stStyle.pill}`}
                     >
                       <span className={`size-1.5 rounded-full ${stStyle.dot}`} aria-hidden />
                       {statusLabels[item.status]}

@@ -19,15 +19,9 @@ export default async function AppLayout({
   }
 
   const initialUnreadCount = unreadRes.ok ? unreadRes.data.total : 0;
-  const statusBadge =
-    user.role === "owner" ? "Operasional Toko · Owner" : "Operasional Toko · Operator";
 
   return (
-    <AppShell
-      user={user}
-      statusBadge={statusBadge}
-      initialUnreadCount={initialUnreadCount}
-    >
+    <AppShell user={user} initialUnreadCount={initialUnreadCount}>
       {children}
     </AppShell>
   );
