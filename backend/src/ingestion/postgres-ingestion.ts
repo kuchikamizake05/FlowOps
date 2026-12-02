@@ -49,10 +49,15 @@ export class PostgresIngestion implements IngestionStore {
           [id, event.source, event.sourceEventId, event.eventType, event.occurredAt, payload]
         );
         const updated = await client.query(
-          `UPDATE orders SET status = $2, processing_deadline = $3, last_event_at = $4, last_event_key = $5
+          `UPDATE orders SET status = $2, processing_deadline = $3, last_event_at = $4, last_event_key = $5,
+             handoff_deadline = COALESCE($6::timestamptz, handoff_deadline),
+             requires_shipping_label = COALESCE($7::boolean, requires_shipping_label),
+             shipping_label_ready = COALESCE($8::boolean, shipping_label_ready),
+             shipping_label_updated_at = CASE WHEN $8::boolean IS NULL THEN shipping_label_updated_at ELSE $4::timestamptz END
            WHERE id = $1 AND (last_event_at IS NULL OR last_event_at < $4::timestamptz
              OR (last_event_at = $4::timestamptz AND COALESCE(last_event_key, '') COLLATE "C" < $5 COLLATE "C"))`,
-          [id, event.status, event.processingDeadline, event.occurredAt, key]
+          [id, event.status, event.processingDeadline, event.occurredAt, key,
+            event.handoffDeadline, event.requiresShippingLabel, event.shippingLabelReady]
         );
         result.accepted++;
         if (!updated.rowCount) result.stale++;

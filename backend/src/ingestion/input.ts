@@ -18,6 +18,9 @@ const eventSchema = z.object({
   status: z.string().trim().toLowerCase().pipe(z.enum(['new', 'processing', 'ready_to_ship', 'shipped', 'completed', 'cancelled', 'cancellation_pending', 'return_pending'])),
   occurredAt: timestamp,
   processingDeadline: timestamp.nullable().optional().transform(value => value ?? null),
+  handoffDeadline: timestamp.optional(),
+  requiresShippingLabel: z.boolean().optional(),
+  shippingLabelReady: z.boolean().optional(),
   complaintText: z.string().trim().max(4000).optional()
 }).strict();
 
@@ -34,7 +37,9 @@ export function normalizeWebhook(input: unknown): NormalizedEvent {
 const columns = {
   source_event_id: 'sourceEventId', marketplace_order_id: 'marketplaceOrderId',
   event_type: 'eventType', status: 'status', occurred_at: 'occurredAt',
-  processing_deadline: 'processingDeadline', complaint_text: 'complaintText'
+  processing_deadline: 'processingDeadline', complaint_text: 'complaintText',
+  handoff_deadline: 'handoffDeadline', requires_shipping_label: 'requiresShippingLabel',
+  shipping_label_ready: 'shippingLabelReady'
 } as const;
 const required = ['source_event_id', 'marketplace_order_id', 'event_type', 'status', 'occurred_at'];
 
@@ -59,6 +64,10 @@ export function previewCsv(csv: string) {
     const input = Object.fromEntries(headers.map((header, index) => {
       const field = columns[header as keyof typeof columns];
       const value = record[index].trim();
+      if (field === 'requiresShippingLabel' || field === 'shippingLabelReady') {
+        return [field, value === '' ? undefined : value === 'true' ? true : value === 'false' ? false : value];
+      }
+      if (field === 'handoffDeadline' && value === '') return [field, undefined];
       return [field, field === 'processingDeadline' && value === '' ? null : value];
     }));
     try {

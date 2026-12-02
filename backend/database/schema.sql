@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS order_events (
 ALTER TABLE order_events ADD COLUMN IF NOT EXISTS payload jsonb;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS last_event_at timestamptz;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS last_event_key text;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS handoff_deadline timestamptz;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS requires_shipping_label boolean;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_label_ready boolean;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_label_updated_at timestamptz;
 UPDATE orders o SET last_event_at = latest.occurred_at,
     last_event_key = latest.event_key
 FROM (SELECT DISTINCT ON (order_id) order_id, occurred_at,

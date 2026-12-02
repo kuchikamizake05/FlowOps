@@ -23,6 +23,7 @@ interface AppDependencies {
   orders: OrderReader;
   ingestion?: IngestionStore;
   workflow?: WorkflowStore;
+  checkDatabase?: () => Promise<void>;
 }
 
 function publicUser(user: PublicUser): PublicUser {
@@ -34,7 +35,7 @@ function bearerToken(header: string | undefined): string | null {
   return header.slice('Bearer '.length);
 }
 
-export function createApp({ users, sessions, orders, ingestion, workflow }: AppDependencies) {
+export function createApp({ users, sessions, orders, ingestion, workflow, checkDatabase }: AppDependencies) {
   const app = express();
   app.use(helmet());
   app.use(express.json({ limit: '32kb' }));
@@ -53,6 +54,15 @@ export function createApp({ users, sessions, orders, ingestion, workflow }: AppD
   });
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/ready', async (_req, res) => {
+    if (!checkDatabase) return res.status(503).json({ status: 'unavailable' });
+    try {
+      await checkDatabase();
+      return res.json({ status: 'ready' });
+    } catch {
+      return res.status(503).json({ status: 'unavailable' });
+    }
+  });
 
   app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
     try {

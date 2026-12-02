@@ -138,3 +138,39 @@ test('source distinguishes event identities while keeping one marketplace order'
   assert.equal((await ingestion.ingest([input, { ...input, source: 'csv' }])).accepted, 2);
   assert.equal((await db.query("SELECT count(*)::int n FROM orders WHERE marketplace_order_id='shared'")).rows[0].n, 1);
 });
+
+test('EX-04 persists label state, resolves on ready, and ignores replay and stale label updates', { skip: !url }, async () => {
+  const now = Date.now();
+  const label = (id: string, offset: number, shippingLabelReady: boolean) => normalizeWebhook({
+    sourceEventId: id, marketplaceOrderId: 'label-order', eventType: 'order_updated',
+    status: 'ready_to_ship', occurredAt: new Date(now + offset).toISOString(),
+    handoffDeadline: new Date(now + 60 * 60_000).toISOString(),
+    requiresShippingLabel: true, shippingLabelReady,
+  });
+  const missing = label('label-missing', -2000, false);
+  await ingestion.ingest([missing]);
+  const snapshot = async () => (await db.query(`SELECT e.status, o.shipping_label_ready
+    FROM exceptions e JOIN orders o ON o.id=e.order_id
+    WHERE o.marketplace_order_id='label-order' AND e.rule_code='EX-04'`)).rows;
+  assert.deepEqual(await snapshot(), [{ status: 'open', shipping_label_ready: false }]);
+  const notificationCount = async () => (await db.query(`SELECT count(*)::int AS count
+    FROM notifications n JOIN exceptions e ON e.id=n.exception_id JOIN orders o ON o.id=e.order_id
+    WHERE o.marketplace_order_id='label-order' AND e.rule_code='EX-04'`)).rows[0].count;
+  const beforeReplay = await notificationCount();
+  const replay = await ingestion.ingest([missing]);
+  assert.equal(replay.duplicates, 1);
+  assert.equal(await notificationCount(), beforeReplay);
+  assert.equal((await snapshot()).length, 1);
+  const ready = label('label-ready', -1000, true);
+  await ingestion.ingest([ready]);
+  assert.deepEqual(await snapshot(), [{ status: 'resolved', shipping_label_ready: true }]);
+  assert.equal((await ingestion.ingest([label('label-late', -3000, false)])).stale, 1);
+  assert.deepEqual(await snapshot(), [{ status: 'resolved', shipping_label_ready: true }]);
+});
+
+test('shipping label inputs reject invalid booleans and timestamps', () => {
+  const valid = event('label-invalid', 'bad-label');
+  const { source: _source, ...input } = valid;
+  assert.throws(() => normalizeWebhook({ ...input, shippingLabelReady: 'true' }), /Event tidak valid/);
+  assert.throws(() => normalizeWebhook({ ...input, handoffDeadline: '2026-12-02T10:00:00' }), /Event tidak valid/);
+});

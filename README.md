@@ -4,7 +4,7 @@
 
 FlowOps adalah proyek aplikasi untuk membantu penjual daring menemukan dan menangani pesanan yang membutuhkan perhatian. Produk yang direncanakan menerima data pesanan, mendeteksi masalah berdasarkan aturan tenggat, lalu menyajikan antrean tindakan bagi pemilik toko dan operator.
 
-> **Status proyek:** API autentikasi, ingestion, rules, antrean, penugasan exception, audit, dan notifikasi PostgreSQL tersedia untuk demo satu toko. Fondasi frontend tersedia; integrasi layar antrean dan AI masih dilanjutkan. Lihat [status implementasi](docs/implementation-status.md).
+> **Status proyek:** Autentikasi, impor, antrean, penugasan, dan notifikasi terhubung ke API untuk demo satu toko. AI dan deployment final masih dalam pengerjaan. Lihat [status implementasi](docs/implementation-status.md).
 
 ## Sasaran produk
 
