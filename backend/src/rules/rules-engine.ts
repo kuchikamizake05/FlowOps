@@ -176,7 +176,7 @@ export function checkEX04(
     return null;
   }
 
-  if (order.requiresShippingLabel && !order.shippingLabelReady) {
+  if (order.requiresShippingLabel && order.shippingLabelReady === false) {
     const deadline = order.handoffDeadline ?? order.processingDeadline;
     if (!deadline) {
       return null;
@@ -263,7 +263,14 @@ export async function syncOrderExceptionsInTransaction(client: pg.PoolClient, or
   // Assignment/status audits are not evidence that a complaint has been handled.
   const handled = await client.query(`SELECT id FROM exceptions WHERE order_id=$1 AND rule_code='EX-05' AND status='resolved' AND detection_key IS NOT DISTINCT FROM $2 LIMIT 1`, [orderId, triggerKey('EX-05')]);
   const detected = evaluateOrderExceptions({ id: order.id, status: order.status, processingDeadline: order.processing_deadline,
+    handoffDeadline: order.handoff_deadline, requiresShippingLabel: order.requires_shipping_label,
+    shippingLabelReady: order.shipping_label_ready,
     events: events.rows.flatMap(row => [{ eventType: row.event_type, occurredAt: row.occurred_at }, ...(['cancellation_pending', 'return_pending'].includes(row.payload?.status) ? [{ eventType: row.payload.status, occurredAt: row.occurred_at }] : [])]), hasActionLog: !!handled.rowCount }, now);
+  if (order.shipping_label_ready === true || order.requires_shipping_label === false) {
+    const reason = order.requires_shipping_label === false ? 'Label pengiriman tidak diperlukan.' : 'Label pengiriman sudah tersedia.';
+    await client.query(`UPDATE exceptions SET status='resolved', reason=$2, updated_at=$3, version=version+1
+      WHERE order_id=$1 AND rule_code='EX-04' AND status IN ('open','in_progress')`, [orderId, reason, now]);
+  }
   const ranks: Record<ExceptionPriority, number> = { low: 0, medium: 1, high: 2, critical: 3 };
   for (const ex of detected) {
     const detectionKey = ['EX-03', 'EX-05'].includes(ex.ruleCode) ? triggerKey(ex.ruleCode) : order.last_event_key;

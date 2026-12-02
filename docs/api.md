@@ -52,6 +52,10 @@ Exception assigneeId is a user ID or null and is the workflow authority. Legacy 
 
 Email is normalized to lowercase. Invalid input: 400; wrong credentials: 401. Login allows 10 requests per 15 minutes, then 429. Protected routes require `Authorization: Bearer <token>`. GET auth/me returns `{"user":{...}}`; POST logout returns 204 without a body and revokes the token. Password hashes are never returned.
 
+## Health and readiness
+
+`GET /health` returns 200 when the process is running. `GET /ready` returns 200 with `{"status":"ready"}` when PostgreSQL and the users schema are accessible, otherwise 503 with `{"status":"unavailable"}`. Hosted mode requires an explicit database URL. Restarting the API invalidates in-memory sessions.
+
 ## Permissions
 
 | Operation | Owner | Operator |

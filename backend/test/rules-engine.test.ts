@@ -184,3 +184,17 @@ test('syncOrderExceptions menyinkronkan exception ke PostgreSQL tanpa duplikasi 
   );
   assert.equal(countAfter.rows[0].total, 1);
 });
+
+test('dataset rilis memicu kelima aturan dengan prioritas tetap', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { previewCsv } = await import('../src/ingestion/input.js');
+  const fixture = await readFile(new URL('../examples/release-rules.csv', import.meta.url), 'utf8');
+  const { events, errors } = previewCsv(fixture);
+  assert.deepEqual(errors, []);
+  const now = new Date('2026-12-02T10:00:00Z');
+  assert.deepEqual(events.flatMap(event => evaluateOrderExceptions({
+    id: event.marketplaceOrderId, ...event,
+    events: [{ eventType: event.eventType, occurredAt: event.occurredAt }]
+  }, now).map(result => [result.ruleCode, result.priority])),
+  ['EX-01', 'EX-02', 'EX-03', 'EX-04', 'EX-05'].map(code => [code, 'high']));
+});

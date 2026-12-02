@@ -47,6 +47,9 @@ Preview mengembalikan `persisted: false` dan tidak mengubah database.
 | `event_type` | `eventType` | `order_created`, `order_updated`, `complaint_received`, `return_requested` |
 | `status` | `status` | `new`, `processing`, `ready_to_ship`, `shipped`, `completed`, `cancelled`, `cancellation_pending`, `return_pending`; huruf besar dinormalisasi ke huruf kecil |
 | `occurred_at` | `occurredAt` | Wajib, ISO 8601 dengan `Z` atau offset seperti `+07:00` |
+| `handoff_deadline` | `handoffDeadline` | Opsional; timestamp ISO 8601 dengan zona waktu. |
+| `requires_shipping_label` | `requiresShippingLabel` | Opsional; CSV menerima `true`, `false`, atau kosong. Webhook memakai boolean JSON. |
+| `shipping_label_ready` | `shippingLabelReady` | Opsional; format boolean sama. |
 | `processing_deadline` | `processingDeadline` | Opsional; kosong/null menjadi null; format waktu sama |
 | `complaint_text` | `complaintText` | Opsional, maksimal 4000 karakter setelah trim |
 
@@ -80,3 +83,7 @@ Contoh payload webhook:
 `npm test` menjalankan tes unit/API. Tes PostgreSQL dilewati jika `TEST_DATABASE_URL` tidak disetel. Untuk menjalankan semua 25 tes, buat database tes terpisah, setel `TEST_DATABASE_URL` dan `DATABASE_URL` ke URL database tes yang sama, lalu jalankan `npm test`. Tes migrasi mengisi data demo hanya ketika kedua URL cocok. Tes ingestion membuat schema acak dan menghapusnya setelah selesai. Jangan arahkan URL tes ke database produksi.
 
 Tes mencakup CSV/webhook setara, replay konkuren, transaksi rollback, batas byte/record, error per baris, kontrol akses, event terlambat, timestamp sama, assignee, serta migrasi riwayat lama. `npm run typecheck`, `npm run build`, dan `npm audit` menjadi pemeriksaan tambahan.
+
+### Label pengiriman dan EX-04
+
+Ketiga field label/handoff yang tidak dikirim mempertahankan nilai tersimpan. Untuk order lama nilainya NULL (belum diketahui). EX-04 muncul saat label diperlukan, statusnya eksplisit belum siap, dan tenggat handoff (atau pemrosesan saat handoff belum diketahui) tersisa paling lama 120 menit. Label siap atau tidak diperlukan menyelesaikan EX-04 aktif. Perubahan disimpan bersama snapshot terbaru, memakai waktu event sebagai `shipping_label_updated_at` saat status kesiapan dikirim. Replay dan event terlambat mengikuti kebijakan yang sama dengan snapshot order.

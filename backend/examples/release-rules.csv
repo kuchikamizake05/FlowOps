@@ -1,0 +1,6 @@
+source_event_id,marketplace_order_id,event_type,status,occurred_at,processing_deadline,handoff_deadline,requires_shipping_label,shipping_label_ready,complaint_text
+mvp-rts,MVP-RTS,order_updated,processing,2026-12-02T09:40:00Z,2026-12-02T10:30:00Z,,,,
+mvp-handoff,MVP-HANDOFF,order_updated,ready_to_ship,2026-12-02T09:40:00Z,,2026-12-02T10:45:00Z,false,,
+mvp-cancel,MVP-CANCEL,order_updated,cancellation_pending,2026-12-02T09:40:00Z,,,,,
+mvp-label,MVP-LABEL,order_updated,processing,2026-12-02T09:40:00Z,,2026-12-02T11:00:00Z,true,false,
+mvp-complaint,MVP-COMPLAINT,complaint_received,shipped,2026-12-02T09:40:00Z,,,,,Barang rusak saat diterima.

@@ -5,29 +5,50 @@ import { UserRepository } from './auth/user-repository.js';
 import { OrderRepository } from './orders/order-repository.js';
 import { PostgresOrderRepository } from './orders/postgres-order-repository.js';
 import { PostgresIngestion } from './ingestion/postgres-ingestion.js';
-import { pool } from './database/pool.js';
+import { closePool, pool } from './database/pool.js';
 import { PostgresUserRepository } from './auth/postgres-user-repository.js';
 import { PostgresWorkflow } from './workflow/postgres-workflow.js';
+import { readRuntimeConfig } from './runtime-config.js';
+
+let config;
+try {
+  config = readRuntimeConfig(process.env);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : 'Konfigurasi server tidak valid.');
+  process.exit(1);
+}
+const { databaseConfigured, port } = config;
 
 const ownerPassword = process.env.DEMO_OWNER_PASSWORD ?? 'change-this-owner-password';
 const operatorPassword = process.env.DEMO_OPERATOR_PASSWORD ?? 'change-this-operator-password';
 
-const users = new UserRepository([
+const users = databaseConfigured ? new PostgresUserRepository(pool) : new UserRepository([
   { id: 'usr-owner', email: 'owner@flowops.local', role: 'owner', passwordHash: await argon2.hash(ownerPassword) },
   { id: 'usr-operator', email: 'operator@flowops.local', role: 'operator', passwordHash: await argon2.hash(operatorPassword) }
 ]);
 
-const orders = new OrderRepository([
+const orders = databaseConfigured ? new PostgresOrderRepository(pool) : new OrderRepository([
   { id: 'ord-001', marketplaceOrderId: 'DEMO-001', assigneeId: 'usr-operator', status: 'needs_action' },
   { id: 'ord-002', marketplaceOrderId: 'DEMO-002', assigneeId: 'usr-owner', status: 'needs_action' }
 ]);
 
-const databaseConfigured = Boolean(process.env.DATABASE_URL);
 const app = createApp({
-  users: databaseConfigured ? new PostgresUserRepository(pool) : users, sessions: new SessionStore(),
-  orders: databaseConfigured ? new PostgresOrderRepository(pool) : orders,
+  users, sessions: new SessionStore(), orders,
   ingestion: databaseConfigured ? new PostgresIngestion(pool) : undefined,
-  workflow: databaseConfigured ? new PostgresWorkflow(pool) : undefined
+  workflow: databaseConfigured ? new PostgresWorkflow(pool) : undefined,
+  checkDatabase: databaseConfigured ? async () => { await pool.query('SELECT 1 FROM users LIMIT 1'); } : undefined
 });
-const port = Number(process.env.PORT ?? 3000);
-app.listen(port, () => console.log(`FlowOps API berjalan pada http://localhost:${port}`));
+const server = app.listen(port, () => console.log(`FlowOps API berjalan pada port ${port}`));
+let stopping = false;
+function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  const deadline = setTimeout(() => server.closeAllConnections(), 10_000).unref();
+  server.close(async () => {
+    clearTimeout(deadline);
+    try { await closePool(); }
+    catch { process.exitCode = 1; }
+  });
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

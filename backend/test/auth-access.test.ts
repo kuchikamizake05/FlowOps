@@ -56,3 +56,27 @@ test('owner dapat membaca seluruh order, operator dapat membaca tugasnya sendiri
   assert.equal(ownerResponse.status, 200);
   assert.equal(operatorResponse.status, 200);
 });
+
+test('liveness tetap hidup ketika database gagal dan readiness tidak bocorkan detail', async () => {
+  let unavailable = false;
+  const app = createApp({
+    users: new UserRepository([]), sessions: new SessionStore(), orders: new OrderRepository([]),
+    checkDatabase: async () => { if (unavailable) throw new Error('private connection details'); }
+  });
+  await request(app).get('/ready').expect(200, { status: 'ready' });
+  unavailable = true;
+  await request(app).get('/health').expect(200, { status: 'ok' });
+  await request(app).get('/ready').expect(503, { status: 'unavailable' });
+});
+
+test('sesi kedaluwarsa dan tidak persisten lintas instance', (t) => {
+  const now = Date.now();
+  const clock = t.mock.method(Date, 'now', () => now);
+  const store = new SessionStore();
+  const user = { id: 'demo', email: 'demo@flowops.test', role: 'owner' as const };
+  const { token, expiresAt } = store.create(user);
+  assert.deepEqual(store.find(token), user);
+  assert.equal(new SessionStore().find(token), null);
+  clock.mock.mockImplementation(() => expiresAt);
+  assert.equal(store.find(token), null);
+});
