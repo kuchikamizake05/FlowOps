@@ -48,11 +48,24 @@ export function createApp({ users, sessions, orders, ingestion, workflow, triage
     next();
   });
 
-  const loginLimiter = rateLimit({
+  // Hanya kredensial yang ditolak (401) yang menghabiskan kuota.
+  const failedLogins = {
     windowMs: 15 * 60 * 1000,
-    limit: 10,
     standardHeaders: true,
-    legacyHeaders: false
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    requestWasSuccessful: (_req: Request, res: Response) => res.statusCode !== 401
+  };
+  // Frontend meneruskan semua login dari satu alamat, jadi batas per alamat dibuat longgar.
+  const addressLimiter = rateLimit({ ...failedLogins, limit: 100 });
+  // Batas ketat per akun, supaya tebakan pada satu email tidak mengunci pengguna lain.
+  const accountLimiter = rateLimit({
+    ...failedLogins,
+    limit: 10,
+    keyGenerator: req => {
+      const email = loginSchema.shape.email.safeParse(req.body?.email);
+      return email.success ? email.data.toLowerCase() : 'invalid';
+    }
   });
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
@@ -66,7 +79,7 @@ export function createApp({ users, sessions, orders, ingestion, workflow, triage
     }
   });
 
-  app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
+  app.post('/api/auth/login', addressLimiter, accountLimiter, async (req, res, next) => {
     try {
       const parsed = loginSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: 'Input login tidak valid.' });
