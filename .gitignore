@@ -8,3 +8,10 @@ backend/.env
 frontend/.env
 frontend/.env.local
 node_modules/
+.agents/
+.claude/
+.codegraph/
+CLAUDE.md
+graphify-out/
+modul/
+punya gwe/
