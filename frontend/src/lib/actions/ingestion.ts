@@ -43,6 +43,9 @@ export interface WebhookInputPayload {
   status: IngestionOrderStatus;
   occurredAt: string;
   processingDeadline?: string | null;
+  handoffDeadline?: string;
+  requiresShippingLabel?: boolean;
+  shippingLabelReady?: boolean;
   complaintText?: string;
 }
 
@@ -188,6 +191,15 @@ function buildWebhookBody(input: WebhookInputPayload): Record<string, unknown> {
     body.processingDeadline = input.processingDeadline.trim();
   } else {
     body.processingDeadline = null;
+  }
+  if (input.handoffDeadline && input.handoffDeadline.trim()) {
+    body.handoffDeadline = input.handoffDeadline.trim();
+  }
+  if (typeof input.requiresShippingLabel === "boolean") {
+    body.requiresShippingLabel = input.requiresShippingLabel;
+  }
+  if (typeof input.shippingLabelReady === "boolean") {
+    body.shippingLabelReady = input.shippingLabelReady;
   }
   if (input.complaintText && input.complaintText.trim()) {
     body.complaintText = input.complaintText.trim();

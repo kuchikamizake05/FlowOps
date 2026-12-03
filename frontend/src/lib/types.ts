@@ -109,6 +109,9 @@ export interface NormalizedIngestionEvent {
   status: IngestionOrderStatus;
   occurredAt: string;
   processingDeadline: string | null;
+  handoffDeadline?: string;
+  requiresShippingLabel?: boolean;
+  shippingLabelReady?: boolean;
   complaintText?: string;
 }
 

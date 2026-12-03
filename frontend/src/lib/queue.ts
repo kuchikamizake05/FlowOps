@@ -198,6 +198,9 @@ export const actionTypeLabels: Record<string, string> = {
   claim: "Klaim Exception",
   assign: "Penugasan Operator",
   status_change: "Perubahan Status",
+  triage_analyzed: "Analisis AI Triage",
+  triage_corrected: "Koreksi Triage Operator",
+  triage_failed: "Analisis AI Gagal",
 };
 
 export const orderStatusLabels: Record<string, string> = {

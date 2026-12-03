@@ -64,6 +64,9 @@ export default function WebhookSimulatorPanel() {
   const [status, setStatus] = useState<IngestionOrderStatus>("processing");
   const [occurredAtLocal, setOccurredAtLocal] = useState(() => nowWibLocal(0));
   const [deadlineLocal, setDeadlineLocal] = useState(() => nowWibLocal(45));
+  const [handoffDeadlineLocal, setHandoffDeadlineLocal] = useState("");
+  const [requiresShippingLabel, setRequiresShippingLabel] = useState<"" | "true" | "false">("");
+  const [shippingLabelReady, setShippingLabelReady] = useState<"" | "true" | "false">("");
   const [complaintText, setComplaintText] = useState("");
 
   const [submitting, setSubmitting] = useState<"preview" | "persist" | null>(
@@ -76,7 +79,7 @@ export default function WebhookSimulatorPanel() {
   const [persistResult, setPersistResult] =
     useState<WebhookPersistResponse | null>(null);
 
-  function applyPreset(preset: "ex01" | "ex03" | "ex05") {
+  function applyPreset(preset: "ex01" | "ex03" | "ex04" | "ex05") {
     const suffix = Date.now().toString().slice(-4);
     setErrorMessage(null);
     setFieldErrors([]);
@@ -90,6 +93,9 @@ export default function WebhookSimulatorPanel() {
       setStatus("processing");
       setOccurredAtLocal(nowWibLocal(0));
       setDeadlineLocal(nowWibLocal(40));
+      setHandoffDeadlineLocal("");
+      setRequiresShippingLabel("");
+      setShippingLabelReady("");
       setComplaintText("");
     } else if (preset === "ex03") {
       setSourceEventId(`wh-ex03-${suffix}`);
@@ -98,6 +104,20 @@ export default function WebhookSimulatorPanel() {
       setStatus("cancellation_pending");
       setOccurredAtLocal(nowWibLocal(0));
       setDeadlineLocal(nowWibLocal(90));
+      setHandoffDeadlineLocal("");
+      setRequiresShippingLabel("");
+      setShippingLabelReady("");
+      setComplaintText("");
+    } else if (preset === "ex04") {
+      setSourceEventId(`wh-ex04-${suffix}`);
+      setMarketplaceOrderId(`SIM-EX04-${suffix}`);
+      setEventType("order_updated");
+      setStatus("ready_to_ship");
+      setOccurredAtLocal(nowWibLocal(0));
+      setDeadlineLocal("");
+      setHandoffDeadlineLocal(nowWibLocal(50));
+      setRequiresShippingLabel("true");
+      setShippingLabelReady("false");
       setComplaintText("");
     } else {
       setSourceEventId(`wh-ex05-${suffix}`);
@@ -106,6 +126,9 @@ export default function WebhookSimulatorPanel() {
       setStatus("shipped");
       setOccurredAtLocal(nowWibLocal(0));
       setDeadlineLocal("");
+      setHandoffDeadlineLocal("");
+      setRequiresShippingLabel("");
+      setShippingLabelReady("");
       setComplaintText("Produk yang datang tidak sesuai warna pesanan, mohon penukaran.");
     }
   }
@@ -119,6 +142,9 @@ export default function WebhookSimulatorPanel() {
     const deadlineIso = deadlineLocal.trim()
       ? wibInputValueToIso(deadlineLocal) ?? null
       : null;
+    const handoffIso = handoffDeadlineLocal.trim()
+      ? wibInputValueToIso(handoffDeadlineLocal)
+      : undefined;
 
     return {
       sourceEventId,
@@ -127,6 +153,11 @@ export default function WebhookSimulatorPanel() {
       status,
       occurredAt: occurredAtIso,
       processingDeadline: deadlineIso,
+      handoffDeadline: handoffIso,
+      requiresShippingLabel:
+        requiresShippingLabel === "" ? undefined : requiresShippingLabel === "true",
+      shippingLabelReady:
+        shippingLabelReady === "" ? undefined : shippingLabelReady === "true",
       complaintText: complaintText.trim() || undefined,
     };
   }
@@ -236,6 +267,14 @@ export default function WebhookSimulatorPanel() {
             className="cursor-pointer rounded-lg bg-surface-container-lowest px-2.5 py-1.5 font-label-sm text-label-sm text-on-surface shadow-2xs transition-colors hover:bg-surface-container"
           >
             Batal Tertunda (EX-03)
+          </button>
+          <button
+            type="button"
+            disabled={submitting !== null}
+            onClick={() => applyPreset("ex04")}
+            className="cursor-pointer rounded-lg bg-surface-container-lowest px-2.5 py-1.5 font-label-sm text-label-sm text-on-surface shadow-2xs transition-colors hover:bg-surface-container"
+          >
+            Label Belum Siap (EX-04)
           </button>
           <button
             type="button"
@@ -378,6 +417,69 @@ export default function WebhookSimulatorPanel() {
               onChange={(e) => setDeadlineLocal(e.target.value)}
               className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-numeric-table text-body-md text-on-surface focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
             />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="wh-handoff-deadline"
+              className="font-label-md text-label-md text-on-surface"
+            >
+              Tenggat Serah Kurir (WIB +07:00, opsional)
+            </label>
+            <input
+              id="wh-handoff-deadline"
+              type="datetime-local"
+              disabled={submitting !== null}
+              value={handoffDeadlineLocal}
+              onChange={(e) => setHandoffDeadlineLocal(e.target.value)}
+              className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-numeric-table text-body-md text-on-surface focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-space-sm">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="wh-requires-label"
+                className="font-label-md text-label-md text-on-surface"
+              >
+                Wajib Label Pengiriman
+              </label>
+              <select
+                id="wh-requires-label"
+                disabled={submitting !== null}
+                value={requiresShippingLabel}
+                onChange={(e) =>
+                  setRequiresShippingLabel(e.target.value as "" | "true" | "false")
+                }
+                className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+              >
+                <option value="">Tidak ditentukan</option>
+                <option value="true">Ya (Wajib)</option>
+                <option value="false">Tidak wajib</option>
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="wh-label-ready"
+                className="font-label-md text-label-md text-on-surface"
+              >
+                Status Label
+              </label>
+              <select
+                id="wh-label-ready"
+                disabled={submitting !== null}
+                value={shippingLabelReady}
+                onChange={(e) =>
+                  setShippingLabelReady(e.target.value as "" | "true" | "false")
+                }
+                className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
+              >
+                <option value="">Tidak ditentukan</option>
+                <option value="true">Sudah siap</option>
+                <option value="false">Belum siap</option>
+              </select>
+            </div>
           </div>
         </div>
 
