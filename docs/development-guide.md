@@ -46,6 +46,27 @@ PORT=3000 DEMO_OWNER_PASSWORD='kata-sandi-owner-anda' DEMO_OPERATOR_PASSWORD='ka
 
 Aplikasi membaca variabel lingkungan dari proses. Berkas `.env` tidak dimuat otomatis. Nilai bawaan kata sandi hanya sesuai untuk percobaan lokal; tetapkan nilai sendiri sebelum server dapat diakses dari jaringan lain.
 
+## Scheduler rules tenggat
+
+Proses terpisah dari API yang mengevaluasi tenggat tanpa menunggu event baru. Jalankan setelah migrasi; `DATABASE_URL` wajib.
+
+```bash
+npm run worker              # berkala sampai SIGTERM/SIGINT
+npm run worker -- --once    # satu putaran lalu keluar, untuk cron
+npm run build && npm run start:worker   # hasil kompilasi
+```
+
+| Variabel | Bawaan | Fungsi |
+| --- | --- | --- |
+| `SCHEDULER_INTERVAL_MS` | `60000` | Jeda setelah satu putaran selesai (1000–3600000). |
+| `SCHEDULER_BATCH_SIZE` | `100` | Jumlah order yang dibaca per batch (1–1000). |
+
+Satu putaran memproses order yang bukan `completed`/`cancelled` dan salah satu tenggatnya sudah lewat atau tersisa paling lama 120 menit. Tiap order memakai transaksi sendiri. Order yang sedang dikunci proses lain dilewati, sehingga beberapa worker aman berjalan bersamaan. Order yang gagal di-rollback dan dicoba lagi pada putaran berikutnya.
+
+Log berupa satu baris JSON per putaran: `scanned`, `evaluated`, `skipped`, `failed`, `errorCodes`, `durationMs`. Pesan error, payload, dan nomor order tidak dicetak. Mode `--once` keluar dengan kode 1 bila ada order yang gagal atau putaran tidak bisa berjalan.
+
+Exception yang sudah diselesaikan tidak dibuka ulang selama belum ada event baru, termasuk bila tenggatnya kemudian terlewat.
+
 ## Data demo
 
 | Akun | Peran | Pesanan yang ditugaskan |
@@ -96,6 +117,7 @@ Log pemeriksaan diunggah sebagai artifact bila job gagal. CI tidak memakai rahas
 
 - `backend/src/server.ts`: inisialisasi data demo dan server HTTP.
 - `backend/src/app.ts`: rute, middleware, validasi input, dan respons kesalahan.
+- `backend/src/worker.ts` dan `backend/src/scheduler/`: proses scheduler rules tenggat.
 - `backend/src/auth/`: pengguna serta sesi dalam memori.
 - `backend/src/orders/`: pesanan contoh dalam memori.
 - `backend/test/`: pengujian API berbasis Node Test Runner dan Supertest.
