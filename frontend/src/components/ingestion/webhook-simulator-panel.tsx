@@ -497,7 +497,7 @@ export default function WebhookSimulatorPanel() {
             disabled={submitting !== null}
             value={complaintText}
             onChange={(e) => setComplaintText(e.target.value)}
-            placeholder="Isi pesan sintetis jika sedang mensimulasikan komplain atau retur..."
+            placeholder="Isi teks keluhan atau retur pembeli..."
             className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary"
           />
         </div>
