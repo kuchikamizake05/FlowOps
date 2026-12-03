@@ -214,6 +214,27 @@ export const orderStatusLabels: Record<string, string> = {
   returned: "Retur",
 };
 
+export const triageCategoryLabels: Record<string, string> = {
+  damaged_item: "Barang Rusak / Cacat",
+  wrong_item: "Barang Salah Kirim",
+  missing_item: "Barang Kurang / Hilang",
+  not_as_described: "Tidak Sesuai Deskripsi",
+  delivery_problem: "Kendala Pengiriman",
+  other: "Lainnya",
+};
+
+export const triageUrgencyLabels: Record<string, string> = {
+  low: "Rendah",
+  medium: "Sedang",
+  high: "Tinggi",
+};
+
+export const triageFailureLabels: Record<string, string> = {
+  timeout: "Layanan AI melebihi batas waktu (timeout).",
+  unavailable: "Layanan AI sedang tidak tersedia.",
+  invalid_output: "Respons AI tidak valid secara skema.",
+};
+
 export const notificationKindLabels: Record<string, string> = {
   new: "Exception Baru",
   escalation: "Prioritas Naik",

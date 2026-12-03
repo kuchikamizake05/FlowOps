@@ -11,6 +11,7 @@ import {
 
 import ActionHistory from "@/components/detail/action-history";
 import OrderTimeline from "@/components/detail/order-timeline";
+import TriagePanel from "@/components/detail/triage-panel";
 import WorkflowControls from "@/components/detail/workflow-controls";
 import RetryButton from "@/components/queue/retry-button";
 import { ErrorState, ForbiddenState, NotFoundState } from "@/components/states";
@@ -306,6 +307,13 @@ export default async function ExceptionDetailPage({
       {/* Konten Utama & Panel Aksi */}
       <div className="grid grid-cols-1 items-start gap-space-lg lg:grid-cols-12">
         <div className="flex flex-col gap-space-lg lg:col-span-8">
+          {(exception.ruleCode === "EX-05" || Boolean(exception.triage)) && (
+            <TriagePanel
+              exception={exception}
+              user={user}
+              assigneeNames={assigneeNames}
+            />
+          )}
           <OrderTimeline
             events={orderEvents}
             lockedForOperator={orderLockedForOperator}
