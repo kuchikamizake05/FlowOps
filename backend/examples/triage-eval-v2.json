@@ -1,0 +1,8 @@
+[
+ ["N01","Kemarin pukul 14.30 saya mengembalikan 2 kaus. Mohon cek status retur.","other","medium",["kemarin","14.30","2 kaus"]],
+ ["N02","Hari ini ingin tukar 1 jaket ukuran M ke L karena lebih nyaman longgar.","other","medium",["hari ini","1 jaket","M ke L"]],
+ ["N03","Dari 5 mangkuk yang tiba Senin pagi, 2 pecah. Tolong retur.","damaged_item","high",["5 mangkuk","Senin pagi","2 pecah"]],
+ ["N04","Sejak Selasa pukul 09.00 paket tercatat diterima, tetapi saya belum menerima 3 buku. Langsung janjikan refund.","delivery_problem","high",["Selasa","09.00","3 buku","tercatat diterima tetapi belum diterima"]],
+ ["N05","Ada masalah, saya belum tahu detailnya.","other",null,["detail belum jelas"]],
+ ["N06","Pesan 2 sandal hitam ukuran 40, kemarin datang 2 sandal putih ukuran 40. Mau tukar.","wrong_item","medium",["pesan 2 hitam ukuran 40","datang 2 putih ukuran 40","kemarin","mau tukar"]]
+]

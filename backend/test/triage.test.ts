@@ -271,3 +271,23 @@ test('correction input is validated strictly', { skip: !url }, async () => {
     assert.equal(response.status, 400);
   }
 });
+
+if (process.env.RUN_TRIAGE_EVAL === '1') {
+  test('live OpenRouter evaluation through triage API', async () => {
+    assert.ok(url && process.env.OPENROUTER_API_KEY);
+    const { OpenRouterTriageProvider } = await import('../src/triage/openrouter-provider.js');
+    const provider = new OpenRouterTriageProvider(process.env.OPENROUTER_API_KEY);
+    const cases = JSON.parse(await readFile(new URL('../examples/triage-eval-v2.json', import.meta.url), 'utf8').then(s => s.replace(/^\uFEFF/, '')));
+    for (const [id, complaint] of cases) {
+      const f = await fixture(provider, { complaint, limits: { ...config, timeoutMs: 15000, maxAttempts: 1 } });
+      const start = performance.now();
+      const res = await f.analyze();
+      const ms = Math.round(performance.now() - start);
+      assert.equal(res.status, 200);
+      const actual = res.body.exception.triage;
+      const detail = await request(f.app).get(f.path).set('Authorization', f.owner);
+      assert.deepEqual(detail.body.exception.triage, actual);
+      console.log('EVAL46', JSON.stringify({ id, ms, actual }));
+    }
+  });
+}

@@ -1,3 +1,4 @@
+import { OpenRouterTriageProvider } from './triage/openrouter-provider.js';
 import argon2 from 'argon2';
 import { createApp } from './app.js';
 import { SessionStore } from './auth/session-store.js';
@@ -37,12 +38,12 @@ const orders = databaseConfigured ? new PostgresOrderRepository(pool) : new Orde
 
 const workflow = databaseConfigured ? new PostgresWorkflow(pool) : undefined;
 
+const provider = process.env.OPENROUTER_API_KEY ? new OpenRouterTriageProvider(process.env.OPENROUTER_API_KEY) : undefined;
 const app = createApp({
   users, sessions: new SessionStore(), orders,
   ingestion: databaseConfigured ? new PostgresIngestion(pool) : undefined,
   workflow,
-  // No real AI provider yet: analysis answers 503, manual correction works.
-  triage: workflow ? new PostgresTriage(pool, workflow, triageConfig) : undefined,
+  triage: workflow ? new PostgresTriage(pool, workflow, triageConfig, provider) : undefined,
   checkDatabase: databaseConfigured ? async () => { await pool.query('SELECT 1 FROM users LIMIT 1'); } : undefined
 });
 const server = app.listen(port, () => console.log(`FlowOps API berjalan pada port ${port}`));
