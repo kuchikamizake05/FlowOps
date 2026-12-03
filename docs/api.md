@@ -215,15 +215,15 @@ Errors preserve `{"error":"<message>"}`; validation may add fields. Use HTTP sta
 
 | Status | Meaning |
 | --- | --- |
-| 400 | Invalid input/enum, missing version, blank resolution note, malformed JSON |
+| 400 | Invalid input/enum, missing version, blank resolution note, malformed JSON, body or URL encoding, NUL characters |
 | 401 | Missing/expired/revoked session |
 | 403 | Forbidden actor or recipient |
 | 404 | Missing ID |
 | 409 | Stale version, competing claim, invalid transition, event identity conflict |
 | 413 | Body too large |
-| 415 | Wrong Content-Type |
+| 415 | Wrong Content-Type, unsupported charset or Content-Encoding |
 | 429 | Login limit |
-| 500 | Unexpected server failure; no SQL/secret details |
+| 500 | Unexpected server failure; no SQL/secret details. The server logs `request_error` with method, route pattern and error code only |
 | 503 | Required database or AI provider unavailable/unconfigured |
 
 Examples: `{"expectedVersion":0}` → 400; resolve with whitespace note → 400; unauthenticated queue → 401; operator assignment route → 403; missing exception → 404; outdated claim version → 409.

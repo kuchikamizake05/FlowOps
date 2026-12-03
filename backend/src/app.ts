@@ -13,6 +13,7 @@ import { InputError, MAX_CSV_BYTES, normalizeWebhook, previewCsv } from './inges
 import { workflowRouter } from './workflow/router.js';
 import type { WorkflowStore } from './workflow/types.js';
 import type { TriageStore } from './triage/types.js';
+import { errorCode } from './scheduler/rules-scheduler.js';
 
 const loginSchema = z.object({
   email: z.string().email().max(254),
@@ -158,7 +159,7 @@ export function createApp({ users, sessions, orders, ingestion, workflow, triage
 
   app.use('/api', workflowRouter(workflow, triage));
 
-  app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((error: unknown, req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof InputError) return res.status(error.status).json({ error: error.message, fields: error.fields });
     if (error && typeof error === 'object' && 'type' in error && error.type === 'entity.too.large') {
       return res.status(413).json({ error: 'Ukuran input melebihi batas.' });
@@ -166,6 +167,17 @@ export function createApp({ users, sessions, orders, ingestion, workflow, triage
     if (error instanceof SyntaxError && 'body' in error) {
       return res.status(400).json({ error: 'JSON tidak valid.' });
     }
+    // Error dari Express dan body parser membawa status 4xx sendiri (charset, encoding, URL rusak).
+    const status = (error as { status?: unknown } | null)?.status;
+    if (status === 415) return res.status(415).json({ error: 'Format atau encoding input tidak didukung.' });
+    if (typeof status === 'number' && status >= 400 && status < 500) return res.status(status).json({ error: 'Permintaan tidak valid.' });
+    // PostgreSQL menolak karakter yang tidak bisa disimpan, misalnya NUL (22021 untuk text, 22P05 untuk jsonb).
+    const code = errorCode(error);
+    if (code === '22021' || code === '22P05') return res.status(400).json({ error: 'Input memuat karakter yang tidak valid.' });
+    // Hanya pola route dan kode: pesan error, URL asli, dan body dapat memuat data pengguna.
+    const path = typeof req.route?.path === 'string' ? req.route.path : 'unmatched';
+    const mount = path !== 'unmatched' && !path.startsWith('/api') && req.originalUrl.startsWith('/api/') ? '/api' : '';
+    console.error(JSON.stringify({ event: 'request_error', method: req.method, route: mount + path, errorCode: code }));
     return res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
   });
 
