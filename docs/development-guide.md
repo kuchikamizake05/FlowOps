@@ -63,7 +63,34 @@ npm test
 npm run build
 ```
 
-Pengujian saat ini berfokus pada login dan kontrol akses. Workflow GitHub Actions di repositori hanya memeriksa keberadaan berkas dokumentasi GitHub Pages, sehingga hasilnya tidak mewakili kelulusan pengujian aplikasi.
+Tes PostgreSQL membutuhkan `DATABASE_URL` dan `TEST_DATABASE_URL` yang menunjuk database tes yang sama. Tanpa keduanya, tes tersebut dilewati. Gunakan database yang boleh dibuang karena tes menjalankan migrasi dan seed. Contoh dengan Docker:
+
+```bash
+docker run -d --rm --name flowops-test-pg -e POSTGRES_PASSWORD=test-only -e POSTGRES_DB=flowops_test -p 127.0.0.1:5499:5432 postgres:15-alpine
+export DATABASE_URL=postgres://postgres:test-only@127.0.0.1:5499/flowops_test
+export TEST_DATABASE_URL=$DATABASE_URL
+npm test
+docker stop flowops-test-pg
+```
+
+Frontend diperiksa dari folder `frontend/`, yang memiliki lockfile sendiri:
+
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+```
+
+### CI
+
+Workflow `.github/workflows/main.yml` berjalan pada pull request dan push ke `main` dengan Node.js 22:
+
+- `validate-docs`: memeriksa berkas GitHub Pages.
+- `backend`: `npm ci`, migrasi, seed, typecheck, test, dan build dengan PostgreSQL 15 sementara. Job gagal bila ada tes yang dilewati.
+- `frontend`: `npm ci`, typecheck, lint, dan build.
+
+Log pemeriksaan diunggah sebagai artifact bila job gagal. CI tidak memakai rahasia atau database di luar runner.
 
 ## Struktur kode
 
