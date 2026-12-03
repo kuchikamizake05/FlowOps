@@ -98,4 +98,23 @@ CREATE TABLE IF NOT EXISTS notifications (
  created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_recipient ON notifications(recipient_id,created_at DESC);
+-- AI triage of buyer complaints (FO-15). One current result per exception; history lives in action_logs.
+CREATE TABLE IF NOT EXISTS exception_triage (
+ exception_id bigint PRIMARY KEY REFERENCES exceptions(id) ON DELETE CASCADE,
+ source text CHECK(source IN ('ai','manual')),
+ category text CHECK(category IN ('damaged_item','wrong_item','missing_item','not_as_described','delivery_problem','other')),
+ summary text CHECK(char_length(summary) <= 500),
+ urgency text CHECK(urgency IN ('low','medium','high')),
+ suggested_action text CHECK(char_length(suggested_action) <= 500),
+ confidence double precision CHECK(confidence BETWEEN 0 AND 1),
+ provider text,
+ model text,
+ input_hash text,
+ analysis_status text CHECK(analysis_status IN ('pending','succeeded','failed')),
+ error_code text,
+ request_id text,
+ started_at timestamptz,
+ corrected_by text REFERENCES users(id),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
 COMMIT;
