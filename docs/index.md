@@ -4,17 +4,22 @@
 
 FlowOps dirancang sebagai antrean kerja untuk penjual daring: data pesanan masuk, aturan operasional menandai masalah atau tenggat yang mendekat, dan tim mengetahui tindakan berikutnya. Proyek ini dikerjakan oleh kelompok Senior Project TI, Departemen Teknologi Elektro dan Teknologi Informasi, Fakultas Teknik, Universitas Gadjah Mada.
 
-> **Kondisi saat ini:** implementasi yang tersedia adalah API login, identitas sesi, logout, dan pembacaan detail pesanan dengan pembatasan akses owner/operator. Fitur lainnya pada dokumen produk adalah target pengembangan.
+> **Kondisi saat ini:** API backend (autentikasi, ingestion CSV/webhook, rules EX-01 sampai EX-05, workflow antrean, notifikasi, scheduler, dan adapter AI triage OpenRouter), frontend Next.js 16.5.0 (landing page, login, dashboard, antrean, detail dan koreksi triage, notifikasi, serta impor CSV/webhook), pengujian E2E Playwright, audit keamanan, serta deployment Docker Compose dan Caddy telah tersedia untuk demo satu toko. Lihat [panduan demo](demo-guide.md) untuk menjalankan alur penuh.
 
 ## Mulai membaca
 
 | Dokumen | Untuk apa |
 | --- | --- |
 | [README repositori](https://github.com/kuchikamizake05/FlowOps#readme) | Ringkasan proyek dan cara mulai cepat. |
+| [Panduan demo dan aksesibilitas](demo-guide.md) | Cara menjalankan backend dan frontend, skenario demo owner/operator, dan checklist aksesibilitas. |
+| [Runbook staging dan deploy](staging-runbook.md) | Panduan deployment Docker Compose, Caddy HTTPS, backup/restore, dan catatan deploy AWS. |
 | [Panduan pengembangan](development-guide.md) | Menjalankan aplikasi, konfigurasi, pengujian, dan keterbatasan lokal. |
 | [Referensi API](api.md) | Endpoint yang tersedia, contoh pemakaian, dan respons kesalahan. |
 | [CSV dan webhook preview](ingestion.md) | Format input, validasi, contoh, dan batasan penyimpanan. |
-| [Status implementasi](implementation-status.md) | Fitur yang sudah ada dan yang masih direncanakan. |
+| [Laporan uji alur MVP](mvp-test-report.md) | Hasil pengujian integrasi backend dan E2E Playwright Chromium. |
+| [Evaluasi AI triage](ai-evaluation.md) | Dataset evaluasi, hasil uji OpenRouter/DeepSeek, dan keputusan rilis AI. |
+| [Audit keamanan dan ketahanan](security-audit.md) | Temuan audit otorisasi, uji beban terbatas, dan verifikasi perbaikan. |
+| [Status implementasi](implementation-status.md) | Fitur yang sudah ada dan batasan versi demo. |
 | [Arsitektur](architecture.md) | Struktur kode saat ini dan rancangan sistem berikutnya. |
 | [PRD](prd.md) | Masalah, pengguna, kebutuhan, dan cakupan MVP. |
 | [Spesifikasi proyek](FLOWOPS_PROJECT_SPEC.md) | Rincian MVP, kondisi repo, aturan exception, dan kriteria penerimaan. |

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import LoginForm from "@/components/login-form";
 
@@ -18,10 +19,13 @@ export default function LoginPage() {
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/40 to-black/20" />
 
-        <div className="relative flex items-center gap-space-sm">
+        <Link
+          href="/"
+          className="relative inline-flex items-center gap-space-sm self-start rounded-lg transition-opacity hover:opacity-90"
+        >
           <Image src="/images/logo-mark.svg" alt="" width={36} height={36} />
           <span className="font-headline-md text-headline-md text-white">FlowOps</span>
-        </div>
+        </Link>
 
         <div className="relative flex flex-col gap-space-sm pt-10 text-white">
           <h1 className="font-headline-lg text-headline-lg">
@@ -36,10 +40,13 @@ export default function LoginPage() {
 
       <section className="flex flex-col items-center justify-center p-space-lg lg:col-span-6 lg:p-space-xl">
         <div className="flex w-full max-w-md flex-col gap-space-lg">
-          <div className="flex items-center gap-space-sm lg:hidden">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-space-sm self-start rounded-lg lg:hidden"
+          >
             <Image src="/images/logo-mark.svg" alt="" width={32} height={32} />
             <span className="font-headline-md text-headline-md text-on-surface">FlowOps</span>
-          </div>
+          </Link>
 
           <div>
             <h2 className="font-headline-lg text-headline-lg text-on-surface">Masuk ke FlowOps</h2>

@@ -137,6 +137,12 @@
 
 /* Fokus keyboard, permukaan browser, dan affordance interaktif bawaan. */
 @layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   ::selection {
     background-color: var(--color-primary-fixed);
     color: var(--color-on-primary-fixed);

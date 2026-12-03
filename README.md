@@ -4,7 +4,7 @@
 
 FlowOps adalah proyek aplikasi untuk membantu penjual daring menemukan dan menangani pesanan yang membutuhkan perhatian. Produk yang direncanakan menerima data pesanan, mendeteksi masalah berdasarkan aturan tenggat, lalu menyajikan antrean tindakan bagi pemilik toko dan operator.
 
-> **Status proyek:** Autentikasi, impor, antrean, penugasan, dan notifikasi terhubung ke API untuk demo satu toko. AI dan deployment final masih dalam pengerjaan. Lihat [status implementasi](docs/implementation-status.md).
+> **Status proyek:** Seluruh alur MVP satu toko (landing page, autentikasi, impor CSV/webhook, antrean, detail, penugasan, notifikasi, koreksi AI triage, tes E2E Playwright, audit keamanan, serta deployment Docker Compose dan Caddy) telah tersedia. Adapter AI OpenRouter sudah dievaluasi dan dinonaktifkan secara bawaan pada demo agar tetap menggunakan fallback koreksi manual. Lihat [status implementasi](docs/implementation-status.md), [panduan frontend](frontend/README.md), dan [panduan demo](docs/demo-guide.md).
 
 ## Sasaran produk
 
@@ -93,15 +93,21 @@ Variabel lingkungan: `PORT` (bawaan `3000`), `DEMO_OWNER_PASSWORD`, `DEMO_OPERAT
 | `backend/test/` | Pengujian login dan akses berdasarkan peran. |
 | `backend/database/` | Skrip pembuatan database dan skema PostgreSQL awal. |
 | `backend/src/workflow/`, `backend/src/rules/` | Penanganan exception, inbox, dan evaluasi rules. |
-| `frontend/` | Next.js: login, kerangka aplikasi, dashboard demo, dan kerangka antrean. |
+| `frontend/` | Next.js 16.5.0: landing page, login, dashboard metrik nyata, antrean terfilter, detail dan triage AI, notifikasi, impor CSV/webhook, serta tes E2E Playwright. |
+| `compose.yaml`, `Caddyfile` | Konfigurasi deployment Docker Compose dan reverse proxy HTTPS Caddy. |
 | `docs/` | Panduan, spesifikasi produk, arsitektur, dan status pengerjaan. |
 
 ## Dokumentasi
 
 - [Beranda dokumentasi](docs/index.md)
+- [Panduan demo dan aksesibilitas](docs/demo-guide.md)
+- [Runbook staging dan deploy](docs/staging-runbook.md)
 - [Panduan menjalankan dan pengembangan](docs/development-guide.md)
 - [Referensi API](docs/api.md)
 - [CSV dan webhook preview](docs/ingestion.md)
+- [Laporan uji alur MVP](docs/mvp-test-report.md)
+- [Evaluasi AI triage](docs/ai-evaluation.md)
+- [Audit keamanan dan ketahanan](docs/security-audit.md)
 - [Arsitektur saat ini dan rancangan](docs/architecture.md)
 - [Status implementasi](docs/implementation-status.md)
 - [Skema PostgreSQL](backend/database/README.md)
