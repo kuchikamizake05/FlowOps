@@ -290,3 +290,39 @@ test('new cancellation request after historical approval needs a fresh decision'
   );
   assert.ok(result.some((x) => x.ruleCode === 'EX-03'));
 });
+
+test(
+  'passing time alone keeps version stable until the deadline is crossed',
+  { skip: !url },
+  async () => {
+    const deadline = '2026-10-10T12:00:00.000Z';
+    await db.query(
+      `INSERT INTO orders(id,marketplace_order_id,status,processing_deadline,handoff_deadline,requires_shipping_label,shipping_label_ready)
+       VALUES('stable','stable','processing',$1,$1,true,false)`,
+      [deadline],
+    );
+    const findings = async () =>
+      (
+        await db.query(
+          `SELECT rule_code,priority,version,reason FROM exceptions WHERE order_id='stable' ORDER BY rule_code`,
+        )
+      ).rows;
+    await sync('stable', new Date('2026-10-10T11:00:00Z'));
+    await sync('stable', new Date('2026-10-10T11:30:00Z'));
+    assert.deepEqual(
+      (await findings()).map((x) => [x.rule_code, x.priority, x.version]),
+      [['EX-01', 'high', 1], ['EX-04', 'high', 1]],
+    );
+    await sync('stable', new Date('2026-10-10T12:05:00Z'));
+    await sync('stable', new Date('2026-10-10T13:00:00Z'));
+    const overdue = await findings();
+    assert.deepEqual(
+      overdue.map((x) => [x.rule_code, x.priority, x.version]),
+      [['EX-01', 'critical', 2], ['EX-04', 'critical', 2]],
+    );
+    for (const row of overdue) {
+      assert.ok(row.reason.includes(deadline));
+      assert.match(row.reason, /terlewat/);
+    }
+  },
+);

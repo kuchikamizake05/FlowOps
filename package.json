@@ -8,6 +8,8 @@
     "build": "npm run build --workspace backend",
     "start": "npm run start --workspace backend",
     "dev": "npm run dev --workspace backend",
+    "worker": "npm run worker --workspace backend",
+    "start:worker": "npm run start:worker --workspace backend",
     "test": "npm run test --workspace backend",
     "typecheck": "npm run typecheck --workspace backend",
     "db:migrate": "npm run db:migrate --workspace backend",

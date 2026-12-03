@@ -7,6 +7,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
+    "worker": "tsx src/worker.ts",
+    "start:worker": "node dist/worker.js",
     "test": "tsx --test --test-concurrency=1 test/**/*.test.ts",
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx src/database/migrate.ts",

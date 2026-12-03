@@ -53,6 +53,15 @@ export function calculateTimePriority(remainingMinutes: number, thresholdMinutes
 }
 
 /**
+ * Teks tenggat untuk reason. Sengaja tidak memuat sisa menit: sync menaikkan version
+ * setiap reason berubah, sehingga reason hanya boleh berubah bila keadaannya berubah.
+ */
+function describeDeadline(label: string, deadline: Date | string, remaining: number): string {
+  const state = remaining <= 0 ? 'sudah terlewat' : 'sudah dekat';
+  return `${label} ${new Date(deadline).toISOString()} ${state}`;
+}
+
+/**
  * EX-01: Pesanan belum Ready-to-Ship mendekati tenggat RTS.
  */
 export function checkEX01(
@@ -72,10 +81,7 @@ export function checkEX01(
   const remaining = calculateRemainingMinutes(order.processingDeadline, now);
   if (remaining <= thresholdMinutes) {
     const priority = calculateTimePriority(remaining, thresholdMinutes);
-    const reason =
-      remaining <= 0
-        ? `Pesanan belum Ready-to-Ship dan telah melewati batas tenggat pemrosesan sejak ${Math.abs(remaining)} menit lalu.`
-        : `Pesanan belum Ready-to-Ship, sisa waktu pemrosesan tersisa ${remaining} menit (ambang ${thresholdMinutes} menit).`;
+    const reason = `Pesanan belum Ready-to-Ship; ${describeDeadline('tenggat pemrosesan', order.processingDeadline, remaining)}.`;
 
     return {
       ruleCode: 'EX-01',
@@ -109,10 +115,7 @@ export function checkEX02(
   const remaining = calculateRemainingMinutes(deadline, now);
   if (remaining <= thresholdMinutes) {
     const priority = calculateTimePriority(remaining, thresholdMinutes);
-    const reason =
-      remaining <= 0
-        ? `Pesanan sudah siap dikemas tetapi terlambat diserahkan ke kurir (${Math.abs(remaining)} menit terlewat).`
-        : `Pesanan sudah siap dikemas tetapi belum diserahkan ke kurir, sisa waktu penyerahan tersisa ${remaining} menit.`;
+    const reason = `Pesanan sudah siap dikemas tetapi belum diserahkan ke kurir; ${describeDeadline('tenggat penyerahan', deadline, remaining)}.`;
 
     return {
       ruleCode: 'EX-02',
@@ -189,7 +192,7 @@ export function checkEX04(
         ruleCode: 'EX-04',
         priority,
         status: 'open',
-        reason: `Label atau resi pengiriman belum tersedia/tercetak, batas waktu kurir tersisa ${remaining} menit.`,
+        reason: `Label atau resi pengiriman belum tersedia/tercetak; ${describeDeadline('batas waktu kurir', deadline, remaining)}.`,
         remainingMinutes: remaining
       };
     }

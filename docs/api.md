@@ -34,7 +34,7 @@ FO-14 requires configured PostgreSQL; unavailable storage returns 503. Sessions 
 
 JSON fields use camelCase. IDs are opaque strings, including bigint IDs; never convert them to JavaScript numbers. Dates use ISO 8601 UTC, such as `2026-10-08T03:00:00.000Z`; missing deadlines are null. UI converts UTC for display.
 
-Exception statuses: `open` (Baru), `in_progress` (Ditangani), `resolved` (Selesai). Priorities: `low`, `medium`, `high`, `critical`. Rule codes: EX-01 through EX-05. Marketplace order status is separate. Display the server reason, not an invented explanation.
+Exception statuses: `open` (Baru), `in_progress` (Ditangani), `resolved` (Selesai). Priorities: `low`, `medium`, `high`, `critical`. Rule codes: EX-01 through EX-05. Marketplace order status is separate. Display the server reason, not an invented explanation. Deadline rules (EX-01, EX-02, EX-04) put the deadline in the reason as ISO 8601 UTC, never a minute countdown, so the text changes only when the finding itself changes.
 
 Exception assigneeId is a user ID or null and is the workflow authority. Legacy order assignment stays separate; claiming does not overwrite it. version is a positive integer. Every claim/assignment/status mutation requires expectedVersion from the last read. A stale version returns 409: refresh and reconsider rather than retry blindly.
 
@@ -87,7 +87,7 @@ Order detail access includes owner, legacy order assignee, or an operator assign
 Filters combine with AND without expanding access. Invalid values return 400. Sort priority descending, processing deadline ascending (null last), creation ascending, ID ascending. Pagination follows access checks and filters.
 
 ```json
-{"items":[{"id":"41","orderId":"ord-001","marketplaceOrderId":"DEMO-001","ruleCode":"EX-01","priority":"high","status":"open","reason":"Pesanan belum Ready-to-Ship mendekati tenggat.","assigneeId":null,"version":1,"processingDeadline":"2026-10-08T04:00:00.000Z","createdAt":"2026-10-08T03:00:00.000Z","updatedAt":"2026-10-08T03:00:00.000Z"}],"page":1,"pageSize":20,"total":1}
+{"items":[{"id":"41","orderId":"ord-001","marketplaceOrderId":"DEMO-001","ruleCode":"EX-01","priority":"high","status":"open","reason":"Pesanan belum Ready-to-Ship; tenggat pemrosesan 2026-10-08T04:00:00.000Z sudah dekat.","assigneeId":null,"version":1,"processingDeadline":"2026-10-08T04:00:00.000Z","createdAt":"2026-10-08T03:00:00.000Z","updatedAt":"2026-10-08T03:00:00.000Z"}],"page":1,"pageSize":20,"total":1}
 ```
 
 GET exceptions/41 returns the same fields under `{"exception":{...}}`. GET operators returns `{"items":[{"id":"usr-operator","email":"operator@flowops.local","role":"operator"}]}`. Use directory IDs for assignment.
@@ -162,7 +162,7 @@ Invalid CSV records allow valid records to save. Structural failure (400) or con
 
 EX-04 pure evaluation exists but persisted CSV/webhook lacks shipping-label flags; end-to-end label detection is limited until those fields exist. Accepted complaint/return/cancellation names are mapped to rules without requiring unsupported event names.
 
-Canonical ingestion mapping: completed is terminal for deadline rules; cancellation_pending triggers EX-03; complaint_received and return_requested events, or return_pending status, trigger EX-05. Assignment/claim alone does not suppress EX-05. Resolving the finding records handling; re-evaluating the same resolved snapshot does not silently reopen it. A subsequent new complaint snapshot may create a new finding. Rule synchronization can change an active exception's version, so a previously read mutation version may become stale even without another operator's action.
+Canonical ingestion mapping: completed is terminal for deadline rules; cancellation_pending triggers EX-03; complaint_received and return_requested events, or return_pending status, trigger EX-05. Assignment/claim alone does not suppress EX-05. Resolving the finding records handling; re-evaluating the same resolved snapshot does not silently reopen it. A subsequent new complaint snapshot may create a new finding. Rule synchronization can change an active exception's version, so a previously read mutation version may become stale even without another operator's action. The same synchronization also runs periodically in the scheduler worker; passing time alone changes the version only when a finding escalates (for example, its deadline passes).
 
 ## Planned AI (FO-15 / FO-16)
 
