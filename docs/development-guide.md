@@ -67,6 +67,16 @@ Log berupa satu baris JSON per putaran: `scanned`, `evaluated`, `skipped`, `fail
 
 Exception yang sudah diselesaikan tidak dibuka ulang selama belum ada event baru, termasuk bila tenggatnya kemudian terlewat.
 
+## AI triage
+
+Belum ada provider AI sungguhan, jadi `POST /api/exceptions/:id/triage` membalas 503 di server; koreksi manual tetap berjalan. Tes memakai `FakeTriageProvider` (offline, tanpa API key). Kontrak ada di [api.md](api.md). Jalankan `npm run db:migrate` untuk membuat tabel `exception_triage`.
+
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `AI_TIMEOUT_MS` | `15000` | Batas waktu per percobaan (100–60000). |
+| `AI_MAX_ATTEMPTS` | `2` | Total percobaan per analisis (1–3). |
+| `AI_DAILY_LIMIT` | `200` | Batas analisis per 24 jam. Perkiraan: percobaan ulang dihitung satu, dan jawaban yang dibuang tidak dihitung. |
+
 ## Data demo
 
 | Akun | Peran | Pesanan yang ditugaskan |
