@@ -113,6 +113,24 @@ npm run lint
 npm run build
 ```
 
+### Alur MVP: integrasi dan E2E
+
+`backend/test/mvp-flow.test.ts` menguji alur bisnis lewat HTTP dan ikut `npm test`. E2E browser ada di `frontend/e2e/` dan memakai Playwright dengan database khusus. Nama database wajib berakhiran `_e2e` karena isinya dikosongkan setiap run. Port 3100 dan 3101 harus kosong.
+
+Dari akar repo, dengan container `flowops-test-pg` di atas masih berjalan:
+
+```bash
+docker exec flowops-test-pg createdb -U postgres flowops_e2e
+export E2E_DATABASE_URL=postgres://postgres:test-only@127.0.0.1:5499/flowops_e2e
+npm ci && npm run build
+cd frontend
+npm ci && npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Akun uji dibuat oleh `backend/test/e2e/reset-db.ts` dengan kata sandi acak per run. Bila gagal, screenshot dan trace tersimpan di `frontend/test-results/`; buka trace dengan `npx playwright show-trace <berkas>`. Cakupan dan batasnya dicatat di [laporan uji](mvp-test-report.md).
+
 ### CI
 
 Workflow `.github/workflows/main.yml` berjalan pada pull request dan push ke `main` dengan Node.js 22:
@@ -120,6 +138,7 @@ Workflow `.github/workflows/main.yml` berjalan pada pull request dan push ke `ma
 - `validate-docs`: memeriksa berkas GitHub Pages.
 - `backend`: `npm ci`, migrasi, seed, typecheck, test, dan build dengan PostgreSQL 15 sementara. Job gagal bila ada tes yang dilewati.
 - `frontend`: `npm ci`, typecheck, lint, dan build.
+- `e2e`: build keduanya, lalu Playwright pada PostgreSQL sementara. Screenshot dan trace diunggah bila gagal.
 
 Log pemeriksaan diunggah sebagai artifact bila job gagal. CI tidak memakai rahasia atau database di luar runner.
 
