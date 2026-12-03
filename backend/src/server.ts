@@ -9,10 +9,13 @@ import { closePool, pool } from './database/pool.js';
 import { PostgresUserRepository } from './auth/postgres-user-repository.js';
 import { PostgresWorkflow } from './workflow/postgres-workflow.js';
 import { readRuntimeConfig } from './runtime-config.js';
+import { PostgresTriage } from './triage/postgres-triage.js';
+import { readTriageConfig } from './triage/config.js';
 
-let config;
+let config, triageConfig;
 try {
   config = readRuntimeConfig(process.env);
+  triageConfig = readTriageConfig(process.env);
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Konfigurasi server tidak valid.');
   process.exit(1);
@@ -32,10 +35,14 @@ const orders = databaseConfigured ? new PostgresOrderRepository(pool) : new Orde
   { id: 'ord-002', marketplaceOrderId: 'DEMO-002', assigneeId: 'usr-owner', status: 'needs_action' }
 ]);
 
+const workflow = databaseConfigured ? new PostgresWorkflow(pool) : undefined;
+
 const app = createApp({
   users, sessions: new SessionStore(), orders,
   ingestion: databaseConfigured ? new PostgresIngestion(pool) : undefined,
-  workflow: databaseConfigured ? new PostgresWorkflow(pool) : undefined,
+  workflow,
+  // No real AI provider yet: analysis answers 503, manual correction works.
+  triage: workflow ? new PostgresTriage(pool, workflow, triageConfig) : undefined,
   checkDatabase: databaseConfigured ? async () => { await pool.query('SELECT 1 FROM users LIMIT 1'); } : undefined
 });
 const server = app.listen(port, () => console.log(`FlowOps API berjalan pada port ${port}`));

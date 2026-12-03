@@ -11,6 +11,7 @@ import type { IngestionStore } from './ingestion/postgres-ingestion.js';
 import { InputError, MAX_CSV_BYTES, normalizeWebhook, previewCsv } from './ingestion/input.js';
 import { workflowRouter } from './workflow/router.js';
 import type { WorkflowStore } from './workflow/types.js';
+import type { TriageStore } from './triage/types.js';
 
 const loginSchema = z.object({
   email: z.string().email().max(254),
@@ -23,6 +24,7 @@ interface AppDependencies {
   orders: OrderReader;
   ingestion?: IngestionStore;
   workflow?: WorkflowStore;
+  triage?: TriageStore;
   checkDatabase?: () => Promise<void>;
 }
 
@@ -35,7 +37,7 @@ function bearerToken(header: string | undefined): string | null {
   return header.slice('Bearer '.length);
 }
 
-export function createApp({ users, sessions, orders, ingestion, workflow, checkDatabase }: AppDependencies) {
+export function createApp({ users, sessions, orders, ingestion, workflow, triage, checkDatabase }: AppDependencies) {
   const app = express();
   app.use(helmet());
   app.use(express.json({ limit: '32kb' }));
@@ -137,7 +139,7 @@ export function createApp({ users, sessions, orders, ingestion, workflow, checkD
     return res.json({ order, ...(workflow ? await workflow.orderTimeline(req.user,order.id) : {}) });
   });
 
-  app.use('/api', workflowRouter(workflow));
+  app.use('/api', workflowRouter(workflow, triage));
 
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof InputError) return res.status(error.status).json({ error: error.message, fields: error.fields });
