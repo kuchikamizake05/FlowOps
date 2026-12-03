@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import type { PublicUser } from '../auth/user-repository.js';
 import { InputError } from '../ingestion/input.js';
+import { readTriage } from '../triage/read-triage.js';
 import type {
   QueueFilters,
   NotificationFilters,
@@ -112,7 +113,8 @@ export class PostgresWorkflow implements WorkflowStore {
     return dto(row);
   }
   async detail(user: PublicUser, id: string) {
-    return this.load(this.pool, user, id);
+    const exception = await this.load(this.pool, user, id);
+    return { ...exception, triage: await readTriage(this.pool, id) };
   }
   private async mutate(
     user: PublicUser,

@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { InputError } from '../ingestion/input.js';
 import type { WorkflowStore } from './types.js';
+import { triageFields } from '../triage/schema.js';
+import type { TriageStore } from '../triage/types.js';
 
 const version = z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
 const id = z
@@ -40,6 +42,11 @@ const transition = claim.extend({
   note: z.string().trim().min(1).max(2000).optional(),
 });
 
+const correction = triageFields.extend({
+  expectedVersion: version,
+  note: z.string().trim().min(1).max(2000),
+});
+
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
   if (!parsed.success)
@@ -54,7 +61,7 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   return parsed.data;
 }
 
-export function workflowRouter(workflow?: WorkflowStore) {
+export function workflowRouter(workflow?: WorkflowStore, triage?: TriageStore) {
   const router = Router();
   router.use((req, res, next) => {
     if (!req.user)
@@ -103,6 +110,33 @@ export function workflowRouter(workflow?: WorkflowStore) {
         body.status,
         body.note,
         body.expectedVersion,
+      ),
+    });
+  });
+  const requireTriage = () => {
+    if (!triage)
+      throw new InputError('Penyimpanan triage belum dikonfigurasi.', 503);
+    return triage;
+  };
+  router.post('/exceptions/:id/triage', async (req, res) => {
+    const body = parse(claim, req.body);
+    return res.json({
+      exception: await requireTriage().analyze(
+        req.user!,
+        parse(id, req.params.id),
+        body.expectedVersion,
+      ),
+    });
+  });
+  router.patch('/exceptions/:id/triage', async (req, res) => {
+    const { expectedVersion, note, ...fields } = parse(correction, req.body);
+    return res.json({
+      exception: await requireTriage().correct(
+        req.user!,
+        parse(id, req.params.id),
+        fields,
+        note,
+        expectedVersion,
       ),
     });
   });
