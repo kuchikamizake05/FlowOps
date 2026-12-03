@@ -1,4 +1,4 @@
-# FlowOps
+<img src="docs/branding/flowops-logo.svg" alt="FlowOps" width="290" height="64">
 
 **Tahu pesanan yang bermasalah sebelum terlambat.**
 
