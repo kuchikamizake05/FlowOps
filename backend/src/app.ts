@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -17,6 +18,9 @@ const loginSchema = z.object({
   email: z.string().email().max(254),
   password: z.string().min(1).max(1024)
 });
+
+// Dipakai saat email tidak terdaftar, supaya lama respons tidak membedakannya dari sandi salah.
+const unknownUserHash = argon2.hash(randomBytes(32));
 
 interface AppDependencies {
   users: UserRepository;
@@ -85,8 +89,8 @@ export function createApp({ users, sessions, orders, ingestion, workflow, triage
       if (!parsed.success) return res.status(400).json({ error: 'Input login tidak valid.' });
 
       const user = await users.findByEmail(parsed.data.email.toLowerCase());
-      const passwordValid = user && await argon2.verify(user.passwordHash, parsed.data.password);
-      if (!passwordValid) return res.status(401).json({ error: 'Email atau password salah.' });
+      const passwordValid = await argon2.verify(user?.passwordHash ?? await unknownUserHash, parsed.data.password);
+      if (!user || !passwordValid) return res.status(401).json({ error: 'Email atau password salah.' });
 
       const session = sessions.create(publicUser(user));
       return res.status(200).json({

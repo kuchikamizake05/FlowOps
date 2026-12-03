@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import argon2 from 'argon2';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
@@ -105,4 +105,20 @@ test('total login gagal dari satu alamat tetap dibatasi', async () => {
   const app = await testApp();
   for (let i = 0; i < 100; i++) assert.equal(await attempt(app, `tebakan${i}@flowops.test`), 401);
   assert.equal(await attempt(app, 'tebakan-baru@flowops.test'), 429);
+});
+
+test('email tidak terdaftar tetap membayar verifikasi Argon2 yang setara', async () => {
+  const app = await testApp();
+  const verify = mock.method(argon2, 'verify');
+  try {
+    assert.equal(await attempt(app, 'operator@flowops.test'), 401);
+    assert.equal(await attempt(app, 'tidak-ada@flowops.test'), 401);
+
+    assert.equal(verify.mock.callCount(), 2);
+    // Parameter biaya hash pengganti harus sama dengan hash akun asli.
+    const [known, unknown] = verify.mock.calls.map(call => String(call.arguments[0]).split('$').slice(0, 4).join('$'));
+    assert.equal(unknown, known);
+  } finally {
+    verify.mock.restore();
+  }
 });
