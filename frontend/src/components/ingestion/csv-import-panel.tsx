@@ -37,10 +37,11 @@ function buildSampleCsv(): string {
   const stamp = String(Math.floor(now.getTime() / 1000)).slice(-5);
 
   return [
-    "source_event_id,marketplace_order_id,event_type,status,occurred_at,processing_deadline,complaint_text",
-    `csv-evt-${stamp}-1,SIM-ORD-${stamp}1,order_updated,processing,${toWibOffsetIso(now)},${toWibOffsetIso(in45Min)},`,
-    `csv-evt-${stamp}-2,SIM-ORD-${stamp}2,order_updated,ready_to_ship,${toWibOffsetIso(now)},${toWibOffsetIso(in30Min)},`,
-    `csv-evt-${stamp}-3,SIM-ORD-${stamp}3,complaint_received,shipped,${toWibOffsetIso(now)},,"Kemasan penyok saat diterima, mohon tindak lanjut."`,
+    "source_event_id,marketplace_order_id,event_type,status,occurred_at,processing_deadline,handoff_deadline,requires_shipping_label,shipping_label_ready,complaint_text",
+    `csv-evt-${stamp}-1,SIM-ORD-${stamp}1,order_updated,processing,${toWibOffsetIso(now)},${toWibOffsetIso(in45Min)},,,,`,
+    `csv-evt-${stamp}-2,SIM-ORD-${stamp}2,order_updated,ready_to_ship,${toWibOffsetIso(now)},,${toWibOffsetIso(in30Min)},true,true,`,
+    `csv-evt-${stamp}-3,SIM-ORD-${stamp}3,order_updated,ready_to_ship,${toWibOffsetIso(now)},,,true,false,`,
+    `csv-evt-${stamp}-4,SIM-ORD-${stamp}4,complaint_received,shipped,${toWibOffsetIso(now)},,,,,"Kemasan penyok saat diterima, mohon tindak lanjut."`,
   ].join("\n");
 }
 
@@ -509,6 +510,7 @@ export default function CsvImportPanel() {
                       <th className="px-3 py-2">Status</th>
                       <th className="px-3 py-2">Waktu Event (WIB)</th>
                       <th className="px-3 py-2">Tenggat (WIB)</th>
+                      <th className="px-3 py-2">Label Pengiriman</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-surface-container">
@@ -526,7 +528,19 @@ export default function CsvImportPanel() {
                         <td className="px-3 py-2 font-numeric-table">
                           {ev.processingDeadline
                             ? formatWibDateTime(ev.processingDeadline)
-                            : "Tanpa tenggat"}
+                            : ev.handoffDeadline
+                              ? `Serah: ${formatWibDateTime(ev.handoffDeadline)}`
+                              : "Tanpa tenggat"}
+                        </td>
+                        <td className="px-3 py-2">
+                          {ev.requiresShippingLabel === undefined &&
+                          ev.shippingLabelReady === undefined
+                            ? "-"
+                            : ev.shippingLabelReady
+                              ? "Siap"
+                              : ev.requiresShippingLabel
+                                ? "Belum siap"
+                                : "Tidak wajib"}
                         </td>
                       </tr>
                     ))}
