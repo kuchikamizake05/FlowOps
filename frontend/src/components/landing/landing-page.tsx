@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState, type MouseEvent } from "react";
 import landingWarehouseImg from "../../../public/images/landing-warehouse.jpg";
 import {
   AlarmClock,
@@ -87,11 +90,21 @@ const faqs = [
 ];
 
 export default function LandingPage({ isAuthenticated }: LandingPageProps) {
+  const [heroKey, setHeroKey] = useState(0);
   const primaryHref = isAuthenticated ? "/dashboard" : "/login";
   const primaryLabel = isAuthenticated ? "Buka Dashboard" : "Masuk ke FlowOps";
 
+  function handleBackToTop(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    if (window.location.hash) {
+      window.history.replaceState(null, "", "/");
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setHeroKey((prev) => prev + 1);
+  }
+
   return (
-    <div id="top" className="min-h-screen bg-surface text-on-surface">
+    <div className="min-h-screen bg-surface text-on-surface">
       <a
         href="#konten-utama"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 py-2 font-label-lg text-on-primary"
@@ -103,12 +116,16 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
       <header className="sticky top-0 z-30 border-b border-outline-variant/45 bg-surface-container-lowest/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-margin-mobile sm:px-margin">
           <div className="flex items-center gap-8">
-            <a href="#top" className="flex items-center gap-2.5">
+            <Link
+              href="/"
+              onClick={handleBackToTop}
+              className="flex items-center gap-2.5"
+            >
               <Image src="/images/logo-mark.svg" alt="" width={32} height={32} />
               <span className="font-headline-sm text-headline-sm text-on-surface">
                 FlowOps
               </span>
-            </a>
+            </Link>
 
             <nav aria-label="Navigasi halaman utama" className="hidden items-center gap-6 md:flex">
               <a
@@ -144,22 +161,34 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
 
       <main id="konten-utama" tabIndex={-1} className="focus:outline-none">
         {/* Hero */}
-        <section className="mx-auto max-w-6xl px-margin-mobile pt-14 pb-16 sm:px-margin sm:pt-20 sm:pb-22">
+        <section
+          key={heroKey}
+          className="mx-auto max-w-6xl px-margin-mobile pt-14 pb-16 sm:px-margin sm:pt-20 sm:pb-22"
+        >
           <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <h1 className="font-headline-xl text-[34px] leading-[1.15] font-bold tracking-tight text-[#102238] sm:text-[46px]">
+            <h1 className="animate-hero-up font-headline-xl text-[34px] leading-[1.15] font-bold tracking-tight text-[#102238] sm:text-[46px]">
               Pesanan menumpuk? Tahu mana yang harus ditangani dulu.
             </h1>
-            <p className="mt-5 max-w-2xl font-body-lg text-body-lg text-secondary sm:text-[18px] sm:leading-7">
+            <p
+              className="animate-hero-up mt-5 max-w-2xl font-body-lg text-body-lg text-secondary sm:text-[18px] sm:leading-7"
+              style={{ animationDelay: "90ms" }}
+            >
               Temukan pesanan yang mendekati tenggat atau berkendala, bagi tugas antara Owner dan Operator, lalu pantau tindak lanjutnya dalam satu antrean yang rapi.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div
+              className="animate-hero-up mt-8 flex flex-wrap items-center justify-center gap-3"
+              style={{ animationDelay: "170ms" }}
+            >
               <Link
                 href={primaryHref}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-label-lg text-label-lg text-on-primary transition-colors duration-150 hover:bg-primary-container"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-label-lg text-label-lg text-on-primary transition-colors duration-150 hover:bg-primary-container"
               >
                 {primaryLabel}
-                <ArrowRight className="size-4" aria-hidden />
+                <ArrowRight
+                  className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </Link>
               <a
                 href="#cara-kerja"
@@ -169,14 +198,20 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
               </a>
             </div>
 
-            <p className="mt-4 inline-flex items-center gap-1.5 font-body-sm text-body-sm text-secondary">
+            <p
+              className="animate-hero-up mt-4 inline-flex items-center gap-1.5 font-body-sm text-body-sm text-secondary"
+              style={{ animationDelay: "240ms" }}
+            >
               <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
               Mendukung impor CSV, webhook simulator, dan kontrol akses berbasis peran.
             </p>
           </div>
 
           {/* Browser-Framed Product Preview */}
-          <div className="mt-12 overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest shadow-[0_14px_40px_rgba(16,34,56,0.08)]">
+          <div
+            className="animate-hero-preview mt-12 overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest shadow-[0_14px_40px_rgba(16,34,56,0.08)]"
+            style={{ animationDelay: "280ms" }}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-container bg-surface-container-low px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="size-2.5 rounded-full bg-outline-variant" aria-hidden />
@@ -193,7 +228,10 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
 
             <div className="flex flex-col gap-5 p-5 sm:p-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-4">
+                <div
+                  className="animate-hero-up rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+                  style={{ animationDelay: "380ms" }}
+                >
                   <p className="font-label-sm text-label-sm text-secondary">
                     Mendekati Batas Kirim
                   </p>
@@ -204,7 +242,10 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
                     Diurutkan dari tenggat WIB terdekat
                   </p>
                 </div>
-                <div className="rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-4">
+                <div
+                  className="animate-hero-up rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+                  style={{ animationDelay: "450ms" }}
+                >
                   <p className="font-label-sm text-label-sm text-secondary">
                     Label &amp; Pembatalan
                   </p>
@@ -215,7 +256,10 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
                     Pantau batal tertunda dan label resi
                   </p>
                 </div>
-                <div className="rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-4">
+                <div
+                  className="animate-hero-up rounded-xl border border-outline-variant/45 bg-surface-container-lowest p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40"
+                  style={{ animationDelay: "520ms" }}
+                >
                   <p className="font-label-sm text-label-sm text-secondary">
                     Komplain &amp; Triage
                   </p>
@@ -229,7 +273,10 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
               </div>
 
               <div className="overflow-hidden rounded-xl border border-outline-variant/45">
-                <div className="flex flex-col justify-between gap-3 border-b border-surface-container bg-surface-container-lowest p-4 sm:flex-row sm:items-center">
+                <div
+                  className="animate-hero-up flex flex-col justify-between gap-3 border-b border-surface-container bg-surface-container-lowest p-4 transition-colors duration-150 hover:bg-surface-container-low/40 sm:flex-row sm:items-center"
+                  style={{ animationDelay: "580ms" }}
+                >
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-numeric-table font-semibold text-on-surface">
@@ -239,7 +286,7 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
                         EX-01
                       </span>
                       <span className="inline-flex items-center gap-1 font-label-sm text-label-sm text-error">
-                        <span className="size-1.5 rounded-full bg-error" aria-hidden />
+                        <span className="animate-status-pulse size-1.5 rounded-full bg-error" aria-hidden />
                         Kritis
                       </span>
                     </div>
@@ -259,7 +306,10 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between gap-3 bg-surface-container-low/50 p-4 sm:flex-row sm:items-center">
+                <div
+                  className="animate-hero-up flex flex-col justify-between gap-3 bg-surface-container-low/50 p-4 transition-colors duration-150 hover:bg-surface-container-low sm:flex-row sm:items-center"
+                  style={{ animationDelay: "650ms" }}
+                >
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-numeric-table font-semibold text-on-surface">
@@ -555,10 +605,14 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
             </div>
 
             <div className="mt-12 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-2.5">
+              <Link
+                href="/"
+                onClick={handleBackToTop}
+                className="flex items-center gap-2.5"
+              >
                 <Image src="/images/logo-mark.svg" alt="" width={26} height={26} />
                 <span className="font-label-lg text-label-lg text-white">FlowOps</span>
-              </div>
+              </Link>
 
               <div className="flex flex-wrap items-center gap-5 font-body-sm text-body-sm text-white/75">
                 <a href="#cara-kerja" className="hover:text-white">
