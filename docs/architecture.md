@@ -13,7 +13,7 @@ flowchart LR
 ```
 
 - `backend/src/server.ts` membuat dua pengguna demo, dua pesanan demo, penyimpanan sesi, lalu menjalankan server pada `PORT` (bawaan 3000).
-- `backend/src/app.ts` menyediakan health check, login, identitas pengguna, logout, dan detail satu pesanan. Input login diperiksa dengan Zod; kata sandi diverifikasi memakai Argon2. Helmet memasang header keamanan dan login dibatasi 10 permintaan per 15 menit.
+- `backend/src/app.ts` menyediakan health check, login, identitas pengguna, logout, dan detail satu pesanan. Input login diperiksa dengan Zod; kata sandi diverifikasi memakai Argon2. Helmet memasang header keamanan dan login gagal dibatasi 10 kali per email dan 100 kali per alamat klien dalam 15 menit.
 - Token sesi acak dikirim sebagai Bearer token. Sesi berlaku 15 menit, dapat dicabut saat logout, dan hilang ketika proses server berhenti.
 - Owner dapat membaca kedua pesanan demo. Operator hanya dapat membaca pesanan yang `assigneeId`-nya sama dengan ID pengguna tersebut. Belum ada isolasi data antartoko atau penyimpanan permanen.
 - Skema PostgreSQL awal ada di `backend/database/`, tetapi API belum terhubung ke database. Preview ingestion memvalidasi CSV/webhook tanpa menyimpan data. Belum ada frontend, rules engine, AI, audit trail, atau notifikasi di kode aplikasi saat ini.

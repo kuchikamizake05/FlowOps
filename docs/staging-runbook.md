@@ -2,7 +2,7 @@
 
 ## Prasyarat
 
-Gunakan satu instance API Node.js 22 dengan PostgreSQL khusus staging dan satu instance Next.js. Sajikan frontend lewat HTTPS. Simpan koneksi DB dan akun uji di penyimpanan rahasia platform. Batasi API ke jaringan privat frontend dan jalankan sesi mode satu instance. API mempertahankan konfigurasi proxy bawaan. Jika API menerima trafik melalui proxy privat, batas login berlaku pada identitas koneksi yang terlihat API, termasuk kemungkinan pemakaian bersama beberapa pengguna.
+Gunakan satu instance API Node.js 22 dengan PostgreSQL khusus staging dan satu instance Next.js. Sajikan frontend lewat HTTPS. Simpan koneksi DB dan akun uji di penyimpanan rahasia platform. Batasi API ke jaringan privat frontend dan jalankan sesi mode satu instance. API mempertahankan konfigurasi proxy bawaan. Hanya login gagal yang dihitung: 10 per email dan 100 per alamat koneksi dalam 15 menit. Jika API menerima trafik melalui proxy privat, batas per alamat dipakai bersama semua pengguna. Siapa pun yang mengetahui sebuah email dapat sengaja menguncinya selama jendela tersebut; restart API mengosongkan hitungan.
 
 - API berjalan dari `npm ci`, `npm run build`, lalu `npm start`. Atur `NODE_ENV=production`, `PORT`, dan `DATABASE_URL`.
 - Scheduler berjalan sebagai proses terpisah dari build yang sama: `npm run start:worker` dengan `DATABASE_URL` yang sama dengan API. Untuk target berbasis cron, jalankan `node backend/dist/worker.js --once`. Pada proses yang berjalan terus, panggil `node backend/dist/worker.js` langsung agar sinyal berhenti diterima tanpa perantara npm. Lihat [panduan](development-guide.md#scheduler-rules-tenggat).

@@ -51,7 +51,7 @@ Exception assigneeId is a user ID or null and is the workflow authority. Legacy 
 {"token":"<opaque-token>","expiresAt":"2026-10-08T03:15:00.000Z","user":{"id":"usr-operator","email":"operator@flowops.local","role":"operator"}}
 ```
 
-Email is normalized to lowercase. Invalid input: 400; wrong credentials: 401. Login allows 10 requests per 15 minutes, then 429. Protected routes require `Authorization: Bearer <token>`. GET auth/me returns `{"user":{...}}`; POST logout returns 204 without a body and revokes the token. Password hashes are never returned.
+Email is normalized to lowercase. Invalid input: 400; wrong credentials: 401. Only rejected credentials (401) count against the login limits: 10 failures per email and 100 failures per client address in 15 minutes, then 429. A locked email is refused even with the correct password until the window ends. Protected routes require `Authorization: Bearer <token>`. GET auth/me returns `{"user":{...}}`; POST logout returns 204 without a body and revokes the token. Password hashes are never returned.
 
 ## Health and readiness
 
