@@ -1,4 +1,4 @@
-name: Validate FlowOps Documentation
+name: CI FlowOps
 
 on:
   push:
@@ -6,9 +6,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   validate-docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,3 +22,76 @@ jobs:
           test -f docs/_config.yml
           test -f docs/index.md
           grep -q "FlowOps" docs/index.md
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          # Database sekali pakai milik runner; bukan rahasia.
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: flowops_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d flowops_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:ci-only@localhost:5432/flowops_test
+      TEST_DATABASE_URL: postgres://postgres:ci-only@localhost:5432/flowops_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run typecheck
+      - name: Test (gagal bila ada tes yang dilewati)
+        shell: bash
+        run: |
+          npm test 2>&1 | tee backend-test.log
+          if ! grep -Eq '^(ℹ|#) skipped 0$' backend-test.log; then
+            echo "::error::Ada tes yang dilewati atau ringkasan tes tidak ditemukan."
+            exit 1
+          fi
+      - run: npm run build
+      - name: Unggah laporan kegagalan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-log
+          path: backend-test.log
+          if-no-files-found: ignore
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck 2>&1 | tee -a frontend-checks.log
+      - run: npm run lint 2>&1 | tee -a frontend-checks.log
+      - run: npm run build 2>&1 | tee -a frontend-checks.log
+      - name: Unggah laporan kegagalan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-checks-log
+          path: frontend/frontend-checks.log
+          if-no-files-found: ignore
