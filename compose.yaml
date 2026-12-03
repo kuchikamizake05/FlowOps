@@ -1,0 +1,64 @@
+x-backend: &backend
+  image: flowops-backend:${FLOWOPS_TAG:-local}
+  build: .
+  environment:
+    NODE_ENV: production
+    DATABASE_URL: postgres://flowops:${POSTGRES_PASSWORD:?Set a random hex password}@db:5432/flowops
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flowops
+      POSTGRES_DB: flowops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random hex password}
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "flowops", "-d", "flowops"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *backend
+    command: ["node","backend/dist/database/migrate.js"]
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *backend
+    restart: unless-stopped
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://localhost:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  worker:
+    <<: *backend
+    restart: unless-stopped
+    command: ["node","backend/dist/worker.js"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    image: flowops-web:${FLOWOPS_TAG:-local}
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      FLOWOPS_API_BASE_URL: http://api:3000
+    depends_on:
+      api: {condition: service_healthy}
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      FLOWOPS_HOST: ${FLOWOPS_HOST:?Set public DNS name or localhost}
+    ports:
+      - "${FLOWOPS_BIND:-127.0.0.1}:${FLOWOPS_HTTP_PORT:-80}:80"
+      - "${FLOWOPS_BIND:-127.0.0.1}:${FLOWOPS_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+    depends_on: [web]
+volumes:
+  db-data:
+  tls-data:

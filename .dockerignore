@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!package*.json
+!backend/
+backend/*
+!backend/package.json
+!backend/tsconfig.json
+!backend/src/
+!backend/database/
