@@ -1,5 +1,15 @@
-import { redirect } from "next/navigation";
+import LandingPage from "@/components/landing/landing-page";
+import { getSession } from "@/lib/session";
 
-export default function RootPage() {
-  redirect("/login");
+export const metadata = {
+  title: { absolute: "FlowOps" },
+  description:
+    "Ruang kerja operasional untuk mendeteksi pesanan bermasalah, membagi tugas Owner dan Operator, serta memantau penyelesaian tepat waktu.",
+};
+
+export default async function HomePage() {
+  const session = await getSession();
+  const isAuthenticated = session.status === "authenticated";
+
+  return <LandingPage isAuthenticated={isAuthenticated} />;
 }
