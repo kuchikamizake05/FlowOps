@@ -13,9 +13,9 @@ Diperbarui 2 Desember 2026 berdasarkan main `2cdcf7e` dan perubahan lokal MVP-01
 | Antrean/detail | API tersedia | Filter, pagination, prioritas/tenggat, akses owner/operator, dan timeline. |
 | Assignee/status/audit | API tersedia | Claim atomik, expectedVersion, penugasan owner, status open/in_progress/resolved, dan catatan wajib penyelesaian. |
 | Notifikasi | Inbox API tersedia | Exception baru/eskalasi dan perubahan workflow menghasilkan notifikasi persisten; scoped ke penerima, deduplikasi, read acknowledgment. Belum push/WebSocket. |
-| Kontrak API FO-22 | Tersedia | docs/api.md mencakup fitur tersedia dan rencana AI. Disusun Faaid sesuai arahan; adopsi frontend Rafif masih dilanjutkan. |
+| Kontrak API FO-22 | Tersedia | docs/api.md mencakup fitur tersedia dan triage AI. Disusun Faaid sesuai arahan; adopsi frontend Rafif masih dilanjutkan. |
 | Frontend | Fondasi tersedia | Login, antrean, detail, workflow, impor, dashboard, dan inbox memakai API. Lihat [checklist rilis](release-checklist.md) untuk verifikasi penerimaan. |
-| AI | Belum tersedia | Kontrak rencana terpisah dari endpoint tersedia; FO-15/FO-16. |
+| AI | Backend tersedia, provider belum | Triage EX-05, validasi, koreksi manual dan audit teruji dengan provider palsu. Provider sungguhan, UI (#48) dan evaluasi (#46) belum ada. |
 | Deployment cloud | Belum tersedia | FO-18 setelah integrasi dan pengujian alur lengkap. |
 
 ## Verifikasi

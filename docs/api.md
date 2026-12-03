@@ -26,7 +26,8 @@ Base URL: `http://localhost:3000`. This is a **single-store demo**, with no tena
 | GET | `/api/operators` | Owner | FO-14 directory |
 | GET | `/api/notifications` | Authenticated recipient | FO-14 inbox |
 | PATCH | `/api/notifications/:id/read` | Authenticated recipient | FO-14 acknowledgment |
-| PATCH | `/api/exceptions/:id/triage` | Owner or assigned operator | Planned FO-16; unavailable |
+| POST | `/api/exceptions/:id/triage` | Owner or assigned operator | Available; AI analysis needs a configured provider (none shipped yet) |
+| PATCH | `/api/exceptions/:id/triage` | Owner or assigned operator | Available with PostgreSQL |
 
 FO-14 requires configured PostgreSQL; unavailable storage returns 503. Sessions remain in memory, expire in 15 minutes and disappear after restart. Database-backed workflow logs in against PostgreSQL users.password_hash; DEMO_OWNER_PASSWORD/DEMO_OPERATOR_PASSWORD only configure in-memory demo mode. Persistent identities satisfy audit foreign keys.
 
@@ -164,17 +165,49 @@ EX-04 pure evaluation exists but persisted CSV/webhook lacks shipping-label flag
 
 Canonical ingestion mapping: completed is terminal for deadline rules; cancellation_pending triggers EX-03; complaint_received and return_requested events, or return_pending status, trigger EX-05. Assignment/claim alone does not suppress EX-05. Resolving the finding records handling; re-evaluating the same resolved snapshot does not silently reopen it. A subsequent new complaint snapshot may create a new finding. Rule synchronization can change an active exception's version, so a previously read mutation version may become stale even without another operator's action. The same synchronization also runs periodically in the scheduler worker; passing time alone changes the version only when a finding escalates (for example, its deadline passes).
 
-## Planned AI (FO-15 / FO-16)
+## AI triage
 
-No AI endpoint is implemented by FO-14. Label prototypes as demo. Proposed detail field: `triage: {source: "ai" | "manual", category, summary, suggestedAction, confidence, correctedBy, updatedAt} | null`.
+Triage applies to complaint exceptions (EX-05) only. It is advisory: it never changes status, priority, assignee, refunds or marketplace data. **No real AI provider is included yet**, so on a running server `POST` returns 503 after the access and state checks; manual correction works.
 
-Proposed PATCH exceptions/:id/triage:
+`POST /api/exceptions/:id/triage` runs an analysis of the latest complaint text of the order.
 
 ```json
-{"category":"<category>","summary":"<operator-summary>","suggestedAction":"<action>","note":"<correction-reason>","expectedVersion":3}
+{"expectedVersion":1}
 ```
 
-Would return exception wrapper, require owner/assigned operator and audit. Categories, bounds and model failure fallback must be finalized with FO-15. AI cannot automatically assign or resolve.
+`PATCH /api/exceptions/:id/triage` stores a manual correction (also usable without any earlier AI result).
+
+```json
+{"category":"wrong_item","summary":"Barang salah.","urgency":"medium","suggestedAction":"Cek pesanan.","note":"Dicek operator.","expectedVersion":2}
+```
+
+Both return `{"exception":{...}}`. `GET /api/exceptions/:id` and these two endpoints include `triage` (other exception responses do not):
+
+```json
+{"source":"ai","category":"damaged_item","summary":"Barang diterima dalam keadaan pecah.","urgency":"high","suggestedAction":"Minta foto bukti lalu tinjau pengajuan pembeli.","confidence":0.9,"needsReview":false,"correctedBy":null,"updatedAt":"<iso-time>","analysis":{"status":"succeeded","errorCode":null,"provider":"fake","model":"fake-1"}}
+```
+
+`triage` is `null` when nothing was recorded.
+
+| Field | Values |
+| --- | --- |
+| `category` | `damaged_item`, `wrong_item`, `missing_item`, `not_as_described`, `delivery_problem`, `other` |
+| `urgency` | `low`, `medium`, `high` (informational; independent of rule priority) |
+| `summary`, `suggestedAction` | 1–500 characters |
+| `confidence` | 0–1 for AI, `null` for manual |
+| `needsReview` | `true` for an AI result with confidence below 0.6 |
+| `analysis.status` | `pending`, `succeeded`, `failed` (last provider attempt) |
+| `analysis.errorCode` | `timeout`, `unavailable`, `invalid_output`, or `null` |
+
+Behavior:
+
+- A provider failure returns **200** with `analysis.status: "failed"`. Any earlier result and the version are kept.
+- A successful analysis or a correction increments the exception `version` and writes an audit entry (`triage_analyzed`, `triage_corrected`; failures write `triage_failed`).
+- Repeating an analysis of an unchanged complaint returns the stored result without a provider call. A second request while one is running returns 409.
+- A manual result is final for AI: analysis returns 409. A correction made while the provider is working discards the late answer, as does resolving the exception.
+- Operators must be assigned (claim first), otherwise 403.
+- 409 also covers stale version, resolved exception, non-EX-05 exception and missing complaint text. 429 means the daily analysis limit was reached.
+- Complaint text is untrusted input, sent only as data. The provider interface has no tools.
 
 ## Errors and compatibility
 
@@ -191,7 +224,7 @@ Errors preserve `{"error":"<message>"}`; validation may add fields. Use HTTP sta
 | 415 | Wrong Content-Type |
 | 429 | Login limit |
 | 500 | Unexpected server failure; no SQL/secret details |
-| 503 | Required database unavailable/unconfigured |
+| 503 | Required database or AI provider unavailable/unconfigured |
 
 Examples: `{"expectedVersion":0}` → 400; resolve with whitespace note → 400; unauthenticated queue → 401; operator assignment route → 403; missing exception → 404; outdated claim version → 409.
 
