@@ -17,7 +17,6 @@ try {
   process.exit(1);
 }
 const { intervalMs, batchSize } = config;
-pool.on('error', error => log({ event: 'scheduler_pool_error', errorCode: errorCode(error) }));
 
 let stopping = false;
 let stopLoop: (() => Promise<void>) | undefined;

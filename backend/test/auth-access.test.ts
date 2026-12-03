@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import argon2 from 'argon2';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
@@ -79,4 +79,46 @@ test('sesi kedaluwarsa dan tidak persisten lintas instance', (t) => {
   assert.equal(new SessionStore().find(token), null);
   clock.mock.mockImplementation(() => expiresAt);
   assert.equal(store.find(token), null);
+});
+
+const PASSWORD = 'password-yang-cukup-panjang';
+const attempt = (app: Awaited<ReturnType<typeof testApp>>, email: string, password = 'sandi-salah') =>
+  request(app).post('/api/auth/login').send({ email, password }).then(response => response.status);
+
+test('login gagal dibatasi per email tanpa mengunci pengguna lain', async () => {
+  const app = await testApp();
+  for (let i = 0; i < 10; i++) assert.equal(await attempt(app, 'operator@flowops.test'), 401);
+
+  // Akun yang diserang terkunci, juga dengan sandi benar dan huruf besar berbeda.
+  assert.equal(await attempt(app, 'operator@flowops.test'), 429);
+  assert.equal(await attempt(app, 'Operator@FlowOps.test', PASSWORD), 429);
+  // Pengguna lain di balik alamat IP yang sama tetap bisa masuk.
+  assert.equal(await attempt(app, 'owner@flowops.test', PASSWORD), 200);
+});
+
+test('login berhasil tidak menghabiskan kuota', async () => {
+  const app = await testApp();
+  for (let i = 0; i < 12; i++) assert.equal(await attempt(app, 'owner@flowops.test', PASSWORD), 200);
+});
+
+test('total login gagal dari satu alamat tetap dibatasi', async () => {
+  const app = await testApp();
+  for (let i = 0; i < 100; i++) assert.equal(await attempt(app, `tebakan${i}@flowops.test`), 401);
+  assert.equal(await attempt(app, 'tebakan-baru@flowops.test'), 429);
+});
+
+test('email tidak terdaftar tetap membayar verifikasi Argon2 yang setara', async () => {
+  const app = await testApp();
+  const verify = mock.method(argon2, 'verify');
+  try {
+    assert.equal(await attempt(app, 'operator@flowops.test'), 401);
+    assert.equal(await attempt(app, 'tidak-ada@flowops.test'), 401);
+
+    assert.equal(verify.mock.callCount(), 2);
+    // Parameter biaya hash pengganti harus sama dengan hash akun asli.
+    const [known, unknown] = verify.mock.calls.map(call => String(call.arguments[0]).split('$').slice(0, 4).join('$'));
+    assert.equal(unknown, known);
+  } finally {
+    verify.mock.restore();
+  }
 });

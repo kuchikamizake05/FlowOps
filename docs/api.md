@@ -51,7 +51,7 @@ Exception assigneeId is a user ID or null and is the workflow authority. Legacy 
 {"token":"<opaque-token>","expiresAt":"2026-10-08T03:15:00.000Z","user":{"id":"usr-operator","email":"operator@flowops.local","role":"operator"}}
 ```
 
-Email is normalized to lowercase. Invalid input: 400; wrong credentials: 401. Login allows 10 requests per 15 minutes, then 429. Protected routes require `Authorization: Bearer <token>`. GET auth/me returns `{"user":{...}}`; POST logout returns 204 without a body and revokes the token. Password hashes are never returned.
+Email is normalized to lowercase. Invalid input: 400; wrong credentials: 401. Only rejected credentials (401) count against the login limits: 10 failures per email and 100 failures per client address in 15 minutes, then 429. A locked email is refused even with the correct password until the window ends. Protected routes require `Authorization: Bearer <token>`. GET auth/me returns `{"user":{...}}`; POST logout returns 204 without a body and revokes the token. Password hashes are never returned.
 
 ## Health and readiness
 
@@ -215,15 +215,15 @@ Errors preserve `{"error":"<message>"}`; validation may add fields. Use HTTP sta
 
 | Status | Meaning |
 | --- | --- |
-| 400 | Invalid input/enum, missing version, blank resolution note, malformed JSON |
+| 400 | Invalid input/enum, missing version, blank resolution note, malformed JSON, body or URL encoding, NUL characters |
 | 401 | Missing/expired/revoked session |
 | 403 | Forbidden actor or recipient |
 | 404 | Missing ID |
 | 409 | Stale version, competing claim, invalid transition, event identity conflict |
 | 413 | Body too large |
-| 415 | Wrong Content-Type |
+| 415 | Wrong Content-Type, unsupported charset or Content-Encoding |
 | 429 | Login limit |
-| 500 | Unexpected server failure; no SQL/secret details |
+| 500 | Unexpected server failure; no SQL/secret details. The server logs `request_error` with method, route pattern and error code only |
 | 503 | Required database or AI provider unavailable/unconfigured |
 
 Examples: `{"expectedVersion":0}` → 400; resolve with whitespace note → 400; unauthenticated queue → 401; operator assignment route → 403; missing exception → 404; outdated claim version → 409.

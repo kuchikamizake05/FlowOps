@@ -30,6 +30,14 @@ export const pool = new Pool({
   connectionTimeoutMillis: 5000,
 });
 
+// Tanpa listener, koneksi yang diputus PostgreSQL (restart, failover) menjatuhkan proses.
+// Koneksi idle melapor lewat pool; hanya kode yang dicatat, bukan pesan atau isi koneksi.
+pool.on('error', (error: Error & { code?: string }) => {
+  console.error(JSON.stringify({ event: 'db_pool_error', errorCode: error.code ?? error.name }));
+});
+// Koneksi yang sedang dipinjam melapor lewat client; query berikutnya tetap gagal ke pemanggil.
+pool.on('connect', client => client.on('error', () => {}));
+
 export async function query<R extends pg.QueryResultRow = any>(
   text: string,
   params?: any[]

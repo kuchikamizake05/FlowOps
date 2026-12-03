@@ -9,7 +9,10 @@ export class InputError extends Error {
   }
 }
 
-const identifier = z.string().trim().min(1).max(128);
+// PostgreSQL tidak dapat menyimpan NUL; tolak di sini agar preview menandai baris yang sama.
+const storable = (value: string) => !value.includes('\u0000');
+const NOT_STORABLE = 'Teks tidak boleh memuat karakter NUL.';
+const identifier = z.string().trim().min(1).max(128).refine(storable, NOT_STORABLE);
 const timestamp = z.iso.datetime({ offset: true }).transform(value => new Date(value).toISOString());
 const eventSchema = z.object({
   sourceEventId: identifier,
@@ -21,7 +24,7 @@ const eventSchema = z.object({
   handoffDeadline: timestamp.optional(),
   requiresShippingLabel: z.boolean().optional(),
   shippingLabelReady: z.boolean().optional(),
-  complaintText: z.string().trim().max(4000).optional()
+  complaintText: z.string().trim().max(4000).refine(storable, NOT_STORABLE).optional()
 }).strict();
 
 export type NormalizedEvent = z.output<typeof eventSchema> & { source: 'csv' | 'webhook' };
