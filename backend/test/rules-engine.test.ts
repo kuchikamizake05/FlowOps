@@ -14,6 +14,9 @@ import { pool, closePool, query } from '../src/database/pool.js';
 import { runMigration } from '../src/database/migrate.js';
 import { runSeed } from '../src/database/seed.js';
 
+// Seed hanya database tes yang dipilih eksplisit, jangan database lokal bawaan.
+const integration = { skip: !process.env.TEST_DATABASE_URL || process.env.DATABASE_URL !== process.env.TEST_DATABASE_URL };
+
 after(async () => {
   await closePool();
 });
@@ -158,7 +161,7 @@ test('EX-05: mendeteksi komplain pembeli terbuka yang belum ditindaklanjuti', ()
   assert.equal(checkEX05(orderHandled, now), null);
 });
 
-test('syncOrderExceptions menyinkronkan exception ke PostgreSQL tanpa duplikasi (idempotent)', async () => {
+test('syncOrderExceptions menyinkronkan exception ke PostgreSQL tanpa duplikasi (idempotent)', integration, async () => {
   await runMigration();
   await runSeed();
 
