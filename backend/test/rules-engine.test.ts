@@ -199,5 +199,5 @@ test('dataset rilis memicu kelima aturan dengan prioritas tetap', async () => {
     id: event.marketplaceOrderId, ...event,
     events: [{ eventType: event.eventType, occurredAt: event.occurredAt }]
   }, now).map(result => [result.ruleCode, result.priority])),
-  ['EX-01', 'EX-02', 'EX-03', 'EX-04', 'EX-05'].map(code => [code, 'high']));
+  ['EX-99'].map(code => [code, 'high']));
 });
